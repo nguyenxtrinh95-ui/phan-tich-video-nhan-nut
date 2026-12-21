@@ -332,7 +332,7 @@
         addGlow(prog, 20, 24, 1.6);
 
         for (var i = 0; i < words.length; i++) {
-            var T = addText(c, "chu " + (i + 1), words[i], FONT_W, SIZE, WHITE, center, 40, CYAN, 4);
+            var T = addText(c, "chu " + (i + 1), words[i], FONT_W, SIZE, [0.72, 0.9, 1], center, 40, CYAN, 4);   // nền chữ xanh băng để vệt sáng trắng nổi lên
             T.inPoint = i; T.outPoint = i + 1;
             var tl = "var t = time - inPoint;\n";
             tr(T, "ADBE Scale").expression = tl +
@@ -344,9 +344,10 @@
             try {
                 var ls = T.property("ADBE Effect Parade").addProperty("CC Light Sweep");
                 var cy = rr.top + rr.height / 2;
-                ls.property(1).expression = tl + "var u = linear(t, 0, " + (SW * 1.4) + ", 0, 1.4);\n[" + rr.left + " + u * " + w + " - 70, " + cy + "]";   // đi sau mép hiện chữ 70 px
+                // lớp chữ: hiệu ứng tính theo toạ độ comp -> đổi bằng toComp
+                ls.property(1).expression = tl + "var u = linear(t, 0, " + (SW * 1.4) + ", -0.1, 1.3);\ntoComp([" + rr.left + " + u * " + w + ", " + cy + "])";
                 ls.property(2).setValue(-25);          // hướng nghiêng của vệt
-                ls.property(4).setValue(110);          // độ rộng vệt
+                ls.property(4).setValue(140);          // độ rộng vệt
                 ls.property(5).expression = tl + "t < " + (SW * 1.4) + " ? 160 : linear(t, " + (SW * 1.4) + ", " + (SW * 1.4 + 0.1) + ", 160, 0)";   // cường độ vệt
                 ls.property(6).setValue(150);          // sáng viền chữ
                 ls.property(7).setValue(2);
@@ -354,7 +355,7 @@
             } catch (e) { log("CC Light Sweep lỗi: " + e.toString()); }
             try {
                 var wp = T.property("ADBE Effect Parade").addProperty("ADBE Linear Wipe");
-                wp.property(1).expression = tl + "linear(t, 0, " + SW + ", 100, 0)";
+                wp.property(1).expression = tl + "var x = toComp([" + rr.left + " - 60 + linear(t, 0, " + SW + ", 0, 1) * " + (w + 120) + ", 0])[0];\nclamp(100 * (1 - x / thisComp.width), 0, 100)";
                 wp.property(2).setValue(270);
                 wp.property(3).setValue(40);
             } catch (e) { log("Linear Wipe lỗi: " + e.toString()); }
