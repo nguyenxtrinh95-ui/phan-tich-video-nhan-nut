@@ -150,7 +150,8 @@
     }
     // Vệt sáng lướt qua chữ: bản sao chữ làm matte, dải màu chạy ngang mỗi `period` giây.
     // Dùng chế độ Normal (không phải Add): Add lên chữ trắng thì không thấy gì.
-    function addShine(comp, textLayer, period, phase, color) {
+    function addShine(comp, textLayer, period, phase, color, peak) {
+        if (peak === undefined) peak = 90;
         var rr = textLayer.sourceRectAtTime(0, false);
         var k = tr(textLayer, "ADBE Scale").value[0] / 100;
         var w = rr.width * k, h = rr.height * k;
@@ -174,7 +175,7 @@
             "var u = Math.min(t / T, 1);\n" +
             "[" + x0 + " + u * " + (x1 - x0) + ", " + p[1] + "]";
         tr(S, "ADBE Opacity").expression =
-            "var P = " + period + ", T = 1.6; var t = ((time - " + phase + ") % P + P) % P; t < T ? 90 : 0";
+            "var P = " + period + ", T = 1.6; var t = ((time - " + phase + ") % P + P) % P; t < T ? " + peak + " : 0";
         try {
             S.setTrackMatte(matte, TrackMatteType.ALPHA);
             matte.enabled = false;
@@ -182,6 +183,41 @@
             log("setTrackMatte lỗi (" + e.toString() + "), bỏ vệt sáng trên " + textLayer.name);
             S.remove(); matte.remove();
         }
+    }
+
+    // ---------- logo thật (màn phụ) ----------
+    var BDX_FILE = "bdx-logo-white.png";                          // 938x475, chữ trắng
+    var BO_FILE = "Logo_Bộ_Khoa_học_và_Công_nghệ_năm_2025.png";   // 670x670, huy hiệu tròn
+    var LOGO_Y = 240, BO_H = 220, BDX_W = 480, LOGO_GAP = 56;
+    function getFootage(fileName) {
+        var it = findItem(fileName, "Footage");
+        if (it) return it;
+        var f = new File(proj.file.parent.fsName + "/" + fileName);
+        if (!f.exists) throw new Error("Không thấy file logo " + f.fsName);
+        it = proj.importFile(new ImportOptions(f));
+        log("Đã import " + fileName);
+        return it;
+    }
+    function placeLogos(side) {
+        var bo = getFootage(BO_FILE), bdx = getFootage(BDX_FILE);
+        var sBo = BO_H / bo.height * 100, sBdx = BDX_W / bdx.width * 100;
+        var wBo = bo.width * sBo / 100;
+        var x0 = SIDE_W / 2 - (wBo + LOGO_GAP + BDX_W) / 2;
+        var lBo = side.layers.add(bo); lBo.name = "LOGO BO KH&CN";
+        tr(lBo, "ADBE Scale").setValue([sBo, sBo]);
+        tr(lBo, "ADBE Position").setValue([x0 + wBo / 2, LOGO_Y]);
+        lBo.outPoint = DUR;
+        var lBdx = side.layers.add(bdx); lBdx.name = "LOGO BDX";
+        tr(lBdx, "ADBE Scale").setValue([sBdx, sBdx]);
+        tr(lBdx, "ADBE Position").setValue([x0 + wBo + LOGO_GAP + BDX_W / 2, LOGO_Y]);
+        lBdx.outPoint = DUR;
+        addGlow(lBdx, 70, 18, 0.45);
+        // vệt sáng lướt qua 2 logo, chu kỳ CHASE (chia hết 15 s => loop liền)
+        addShine(side, lBo, CHASE, 0.9, WHITE, 45);
+        addShine(side, lBdx, CHASE, 1.2, WHITE, 70);
+        log("Logo: Bộ " + Math.round(wBo) + "x" + BO_H + " tại x " + Math.round(x0 + wBo / 2) +
+            ", BDX " + BDX_W + "x" + Math.round(bdx.height * sBdx / 100) + " tại x " + Math.round(x0 + wBo + LOGO_GAP + BDX_W / 2) + ", y " + LOGO_Y);
+        return [lBo, lBdx];
     }
 
     // ---------- biểu thức lặp đúng 15 s ----------
@@ -501,17 +537,8 @@
         addGlow(lPs, 40, 14, 1.2);
         makeCorners(side, 36, 110, CYAN);
 
-        // chỗ đặt 2 logo: khung giữ chỗ, THAY bằng file logo thật
-        function logoBox(name, label, x) {
-            var B = side.layers.addShape(); B.name = name;
-            var bg_ = addGroup(B, "khung"); addRect(bg_, 300, 180, 16);
-            addFill(bg_, WHITE, 6); addStroke(bg_, WHITE, 3, 70, 14, 10);
-            tr(B, "ADBE Position").setValue([x, 210]);
-            var T = addText(side, name + " - chu", label, FONT_SUB, 34, WHITE, [x, 210], 0, 270);
-            T.parent = B;
-        }
-        logoBox("THAY LOGO BO KH&CN", "LOGO\rBỘ KH&CN", 400);
-        logoBox("THAY LOGO BDX", "LOGO\rBDX", 800);
+        // 2 logo thật phía trên: Bộ KH&CN (trái) + BDX (phải), lấy từ thư mục chứa file .aep
+        placeLogos(side);
 
         var tA = addText(side, "LE RA MAT", "LỄ RA MẮT", FONT_TITLE, 120, [0.36, 0.78, 1], [600, 560], 60, 1040);
         addGlow(tA, 60, 22, 0.8);
