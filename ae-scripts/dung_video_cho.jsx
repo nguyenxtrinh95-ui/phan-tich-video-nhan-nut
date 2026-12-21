@@ -148,7 +148,8 @@
         }
         return L;
     }
-    // Vệt sáng lướt qua chữ: bản sao chữ làm matte, dải sáng chạy ngang mỗi `period` giây.
+    // Vệt sáng lướt qua chữ: bản sao chữ làm matte, dải màu chạy ngang mỗi `period` giây.
+    // Dùng chế độ Normal (không phải Add): Add lên chữ trắng thì không thấy gì.
     function addShine(comp, textLayer, period, phase, color) {
         var rr = textLayer.sourceRectAtTime(0, false);
         var k = tr(textLayer, "ADBE Scale").value[0] / 100;
@@ -173,8 +174,7 @@
             "var u = Math.min(t / T, 1);\n" +
             "[" + x0 + " + u * " + (x1 - x0) + ", " + p[1] + "]";
         tr(S, "ADBE Opacity").expression =
-            "var P = " + period + ", T = 1.6; var t = ((time - " + phase + ") % P + P) % P; t < T ? 100 : 0";
-        S.blendingMode = BlendingMode.ADD;
+            "var P = " + period + ", T = 1.6; var t = ((time - " + phase + ") % P + P) % P; t < T ? 90 : 0";
         try {
             S.setTrackMatte(matte, TrackMatteType.ALPHA);
             matte.enabled = false;
@@ -464,7 +464,7 @@
         var tMain = addText(main, "TEN LE", "LỄ RA MẮT CỔNG HỖ TRỢ CHUYỂN ĐỔI SỐ DOANH NGHIỆP",
             FONT_TITLE, 112, WHITE, [cx, 150], 30, 3000);
         addGlow(tMain, 60, 22, 0.7);
-        addShine(main, tMain, CHASE, 2.6, WHITE);
+        addShine(main, tMain, CHASE, 2.6, ICE);
         var ul = main.layers.addShape(); ul.name = "gach chan ten le";
         var ug = addGroup(ul, "gach"); addRect(ug, 2200, 4, 2); addFill(ug, VIOLET, 70);
         var ug2 = addGroup(ul, "vach chay"); addPath(ug2, [[-1100, 0], [1100, 0]], null, null, false);
@@ -518,7 +518,7 @@
         addShine(side, tA, CHASE, 2.2, WHITE);
         var tB = addText(side, "TEN CONG", "CỔNG HỖ TRỢ\rCHUYỂN ĐỔI SỐ DOANH NGHIỆP", FONT_TITLE, 92, WHITE, [600, 790], 10, 1060, 122);
         addGlow(tB, 60, 18, 0.5);
-        addShine(side, tB, CHASE, 2.6, ICE);
+        addShine(side, tB, CHASE, 2.6, [0.45, 0.85, 1]);
         var ln = side.layers.addShape(); ln.name = "vach ngan";
         var lng = addGroup(ln, "vach"); addRect(lng, 520, 4, 2); addFill(lng, VIOLET, 80);
         var lng2 = addGroup(ln, "vach chay"); addPath(lng2, [[-260, 0], [260, 0]], null, null, false);
