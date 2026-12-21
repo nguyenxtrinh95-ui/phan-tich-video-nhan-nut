@@ -299,7 +299,7 @@
 
         if (BT.words) {
             // bản 5 nút: thay số 5→1 bằng 5 chữ, phía trên hàng vòng
-            addWordCountdown(c, [cx, 285], BT.words, FONT_WORD);
+            addWordCountdown(c, [cx, 400], BT.words, FONT_WORD);
         } else {
             // ---- số đếm ở giữa lòng vòng cung, phía trên vòng 3 và 4 ----
             var NUM_Y = 200;
@@ -309,17 +309,13 @@
         return c;
     }
 
-    // đếm bằng chữ (bản 5 nút): mỗi giây một chữ, thanh tiến trình ngang thu dần về giữa
+    // đếm bằng chữ (bản 5 nút): mỗi giây một chữ hiện ra theo vệt ánh sáng lướt từ trái sang phải,
+    // thanh tiến trình ngang thu dần về giữa (không còn ngoặc hai bên)
     function addWordCountdown(c, center, words, FONT_W) {
-        var BAR = 1500, by = center[1] + 125, SIZE = 180;   // thanh ở y 410, trên mép vòng (~490)
+        var BAR = 1500, by = center[1] + 125, SIZE = 180;   // thanh ở y 525, trên mép vòng (~590)
+        var SW = 0.45;                                      // thời gian vệt sáng lướt hết chữ
         var base = c.layers.addShape(); base.name = "thanh dem nen";
         var bg1 = addGroup(base, "nen"); addPath(bg1, [[-BAR / 2, 0], [BAR / 2, 0]], null, null, false); addStroke(bg1, VIOLET, 6, 70, 0, 0);
-        for (var sd = -1; sd <= 1; sd += 2) {
-            var hk = addGroup(base, "ngoac " + (sd < 0 ? "trai" : "phai"));
-            var x0 = sd * (BAR / 2 + 40);
-            addPath(hk, [[x0 - sd * 30, -150], [x0, -150], [x0, 0], [x0 - sd * 30, 0]], null, null, false);
-            addStroke(hk, ICE, 5, 80, 0, 0);
-        }
         tr(base, "ADBE Position").setValue([center[0], by]);
         tr(base, "ADBE Opacity").expression = "linear(time, 0, 0.4, 0, 100)";
         base.blendingMode = BlendingMode.ADD;
@@ -340,13 +336,46 @@
             T.inPoint = i; T.outPoint = i + 1;
             var tl = "var t = time - inPoint;\n";
             tr(T, "ADBE Scale").expression = tl +
-                "var s = t < 0.28 ? ease(t, 0, 0.28, 135, 100) : (t > 0.72 ? linear(t, 0.72, 1, 100, 108) : 100); [s, s]";
+                "var s = t > 0.72 ? linear(t, 0.72, 1, 100, 106) : 100; [s, s]";
             tr(T, "ADBE Opacity").expression = tl +
-                "t < 0.12 ? linear(t, 0, 0.12, 0, 100) : (t > 0.72 ? linear(t, 0.72, 0.98, 100, 0) : 100)";
+                "t > 0.72 ? linear(t, 0.72, 0.98, 100, 0) : 100";
+            var w = T.sourceRectAtTime(i + 0.5, false).width, h = T.sourceRectAtTime(i + 0.5, false).height;
+            // matte cho vệt sáng: bản sao chữ, không hiệu ứng (tạo trước khi thêm wipe/blur/glow)
+            var M = T.duplicate(); M.name = "chu " + (i + 1) + " (matte vet sang)";
+            // chữ hiện dần từ trái sang phải theo vệt sáng
+            try {
+                var wp = T.property("ADBE Effect Parade").addProperty("ADBE Linear Wipe");
+                wp.property(1).expression = tl + "linear(t, 0, " + SW + ", 100, 0)";
+                wp.property(2).setValue(270);
+                wp.property(3).setValue(60);
+            } catch (e) { log("Linear Wipe lỗi: " + e.toString()); }
             var bl = addBlur(T, 0);
             if (bl) bl.property("ADBE Gaussian Blur 2-0001").expression = tl + "t > 0.72 ? linear(t, 0.72, 1, 0, 14) : 0";
             addGlow(T, 45, 16, 1.3, CYAN, VIOLET);
-            var w = T.sourceRectAtTime(i + 0.5, false).width;
+            var x0 = center[0] - w / 2, x1 = center[0] + w / 2;   // vệt sáng trùng mép hiện chữ của Linear Wipe
+            var sweepX = tl + "var u = linear(t, 0, " + SW + ", 0, 1);\n";
+            // dải sáng trắng lướt trên mặt chữ (theo matte chữ)
+            var S = c.layers.addShape(); S.name = "chu " + (i + 1) + " - vet sang";
+            var sg = addGroup(S, "dai sang"); addRect(sg, 110, h * 2.2, 0); addFill(sg, WHITE, 100);
+            tr(S, "ADBE Rotate Z").setValue(18);
+            tr(S, "ADBE Position").expression = sweepX + "[" + x0 + " + u * " + (x1 - x0) + ", " + center[1] + "]";
+            tr(S, "ADBE Opacity").expression = tl + "t < " + (SW + 0.1) + " ? 100 : 0";
+            addBlur(S, 14);
+            S.inPoint = i; S.outPoint = i + 1;
+            S.moveBefore(M);
+            try { S.setTrackMatte(M, TrackMatteType.ALPHA); M.enabled = false; }
+            catch (e2) { log("setTrackMatte lỗi: " + e2.toString()); }
+            // vệt sáng đứng (lóe) chạy theo mép hiện chữ, không bị matte
+            var F = c.layers.addShape(); F.name = "chu " + (i + 1) + " - loe sang";
+            var fg = addGroup(F, "loe"); addRect(fg, 14, h * 1.9, 7); addFill(fg, WHITE, 100);
+            var fg2 = addGroup(F, "quang"); addRect(fg2, 90, h * 1.5, 45); addFill(fg2, CYAN, 45);
+            tr(F, "ADBE Rotate Z").setValue(18);
+            tr(F, "ADBE Position").expression = sweepX + "[" + x0 + " + u * " + (x1 - x0) + ", " + center[1] + "]";
+            tr(F, "ADBE Opacity").expression = tl + "t < " + SW + " ? Math.min(t / 0.05, 1) * 100 : linear(t, " + SW + ", " + (SW + 0.12) + ", 100, 0)";
+            F.inPoint = i; F.outPoint = i + 1;
+            F.blendingMode = BlendingMode.ADD;
+            addBlur(F, 10);
+            addGlow(F, 10, 40, 2.0, CYAN, VIOLET);
             for (var k = -1; k <= 1; k++) {
                 var B = c.layers.add(findItem("STT2 hat vo", "Composition"));
                 B.name = "hat vo chu " + (i + 1) + "." + (k + 2);

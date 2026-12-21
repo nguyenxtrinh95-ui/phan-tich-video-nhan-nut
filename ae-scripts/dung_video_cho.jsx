@@ -526,7 +526,7 @@
             var isLead = false;
             for (var li = 0; li < BT.leaders.length; li++) if (BT.leaders[li] === v) isLead = true;
             var gt = addText(main, "HUONG DAN - vi tri " + (v + 1), "VỊ TRÍ " + (v + 1) + (isLead ? "\r(lãnh đạo cao nhất)" : ""),
-                FONT_SUB, 52, [1, 0.85, 0.2], [cx + dxs[v], 1000], 0, 460);
+                FONT_SUB, 52 * Math.min(1, BT.k * 2), [1, 0.85, 0.2], [cx + dxs[v], 1000], 0, Math.min(460, Math.abs(dxs[1] - dxs[0]) - 20));
             gt.guideLayer = true;
         }
 
