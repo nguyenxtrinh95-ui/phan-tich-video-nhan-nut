@@ -40,15 +40,15 @@
     try {
         log("==== " + new Date().toString() + " | " + proj.file.fsName);
         var nBg = 0, nTxt = 0, nDel = 0;
-        for (var i = 1; i <= proj.numItems; i++) {
-            var c = proj.item(i);
-            if (!(c instanceof CompItem)) continue;
+        var comps = [], dead = [];
+        for (var q = 1; q <= proj.numItems; q++) if (proj.item(q) instanceof CompItem) comps.push(proj.item(q));
+        for (var i = 0; i < comps.length; i++) {
+            var c = comps[i];
             var built = inFolder(c, ["VIDEO CHO", "VIDEO CHINH", "_precomp"]);
             if (!built) continue;
             // 0. bỏ lớp làm mờ nền (không làm mờ nền video)
             for (var m = c.numLayers; m >= 1; m--) if (c.layer(m).name === "NEN - lam mo nen") {
-                var src = c.layer(m).source; c.layer(m).remove(); nDel++;
-                try { if (src.usedIn.length === 0) src.remove(); } catch (e0) {}
+                dead.push(c.layer(m).source); c.layer(m).remove(); nDel++;
             }
             // 1. nền
             if (inFolder(c, ["VIDEO CHO", "VIDEO CHINH"]) && !hasLayer(c, "NEN - dai toi sau chu")) {
@@ -78,6 +78,7 @@
                 nTxt++;
             }
         }
+        for (var d = 0; d < dead.length; d++) try { if (dead[d].usedIn.length === 0) dead[d].remove(); } catch (e0) {}
         log("Xoá " + nDel + " lớp làm mờ nền; thêm dải tối ở " + nBg + " comp, quầng tối cho " + nTxt + " lớp chữ");
     } catch (e2) { log("LỖI: " + e2.toString() + " (dòng " + e2.line + ")"); }
     app.endUndoGroup();
