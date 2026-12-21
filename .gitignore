@@ -18,3 +18,5 @@ Auto-Save/
 # Bí mật
 .env
 .env.*
+khung_kiem_tra/
+chay_log.txt
