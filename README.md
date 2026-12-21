@@ -9,6 +9,7 @@ Phân tích và dựng visual LED cho nghi thức nhấn nút ra mắt: phân t�
 | `docs/phan-tich-video-mau.md` | Phân tích video mẫu "Visual Led - Nhấn Nút Phát Động Ra Mắt Công Trình Thanh Niên" (timeline, âm thanh, nhận xét, cách trích khung hình bằng ffmpeg) |
 | `docs/phan-tich-kich-ban-6-nguoi.md` | Phân tích kịch bản "V2_Bấm nút 6 người": kiểm tra thông số màn, vấn đề cần sửa, điểm cần làm rõ |
 | `ae-scripts/dung_video_cho.jsx` | Script After Effects dựng VIDEO CHỜ (STT 1, loop 15 s, 30 fps) cho màn chính 3328×1536 và màn phụ 1200×1536 |
+| `ae-scripts/dung_dem_nguoc.jsx` | Script dựng STT 2 ĐẾM NGƯỢC (giây 0–5 của video chính 20 s) cho màn chính và màn phụ |
 | `ae-scripts/chay_dung_video_cho.jsx` | Script bọc: chạy `dung_video_cho.jsx` qua `$.evalFile` và ghi `chay_log.txt` |
 | `ae-scripts/xuat_khung_kiem_tra.jsx` | Xuất ảnh PNG các khung hình kiểm tra vào thư mục `khung_kiem_tra` cạnh script |
 | `ae-scripts/dump_project.jsx` | Script chỉ đọc: ghi danh sách comp, layer, footage của project đang mở ra file text |
@@ -41,6 +42,17 @@ Mọi chuyển động dùng biểu thức có chu kỳ chia hết 15 s, nên vi
 
 Font dùng: Be Vietnam (ExtraBold, SemiBold) và Chakra Petch SemiBold; nếu máy không có thì dùng Arial Bold.
 
+## Đếm ngược (STT 2)
+
+Chạy `ae-scripts/dung_dem_nguoc.jsx` **sau** `dung_video_cho.jsx` (dùng lại vòng công nghệ, hạt sáng, dòng dữ liệu, ảnh nền). Log ở `build_log_stt2.txt` cạnh script.
+
+- Tạo thư mục `VIDEO CHINH`: comp `VIDEO CHINH - LED chinh 3328x1536`, `VIDEO CHINH - LED phu 1200x1536` (20 s, 30 fps, các lớp `NEN - ...` chạy suốt 20 s) và comp xem thử ghép 3 màn. Các comp này chỉ tạo khi chưa có.
+- STT 2 nằm trong `_precomp STT2`; chạy lại script chỉ xóa và dựng lại phần STT 2 (các layer tên bắt đầu bằng `STT2`).
+- 0–0,5 s: video chờ chồng lên và mờ dần, nên khung đầu khớp với video chờ.
+- Số 5 → 1, mỗi số 1 s: phóng 170 % → 100 %, cuối giây phình nhẹ, nhòe rồi vỡ thành hạt; vòng đếm giờ cạn dần trong mỗi giây.
+- Màn chính: tên lễ mờ đi, số (Chakra Petch Bold 330 pt) đặt ở giữa phía trên vòng 3–4 (y ≈ 50–350). 6 vòng xoay nhanh dần tới 4× và sáng dần; mỗi nhịp có lóe sáng, sóng lan và sao chổi chạy dọc đường nối.
+- Màn phụ: số 1000 pt (chữ cao ~720 px) trong vòng Ø980.
+
 ### Lưu ý khi viết script AE
 
 - Trong ExtendScript của AE, nối chuỗi với đối tượng lỗi (`"..." + e`) sinh ra lỗi mới và che mất lỗi gốc: luôn dùng `e.toString()`.
@@ -52,4 +64,5 @@ Font dùng: Be Vietnam (ExtraBold, SemiBold) và Chakra Petch SemiBold; nếu m�
 
 - Thay hai khung giữ chỗ `THAY LOGO BO KH&CN`, `THAY LOGO BDX` bằng file logo thật.
 - Thêm nhạc ambient công nghệ loop 15 s.
+- STT 2: thêm tiếng tick mỗi nhịp và riser dồn tới giây 5.
 - Render (chưa render): chốt với đơn vị LED codec, fps, xuất 1 file ghép hay 3 file riêng.
