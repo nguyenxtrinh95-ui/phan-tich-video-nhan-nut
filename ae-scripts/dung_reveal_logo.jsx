@@ -5,7 +5,8 @@
 // File phải lưu UTF-8 CÓ BOM. Log ghi vào build_log_stt5.txt cạnh file script.
 //
 // Mốc thời gian trong đoạn (cộng 14 s ra timecode video chính):
-//   0,0–0,8  mạng lưới STT 4 thu về tâm (lõi sáng), hạt bị hút vào
+//   0,0–0,8  phần đuôi STT 4: tia sáng màn phụ rút về mép trong, tia màn chính rút về bản đồ và lõi
+//            (từ ngọn về gốc), bản đồ đứng yên không zoom; hạt bị hút vào lõi; 0,7–1,0 bản đồ mờ đi
 //   0,75–1,0 một quả cầu sáng bay từ tâm lên vị trí logo, nổ sáng lúc 1,0 (15,0 s) - đặt chime ở đây
 //   1,0–1,6  logo BDX hiện ra; 1,6 ánh kim quét ngang logo, lặp mỗi 3 s
 //   1,7–2,9  CHÍNH THỨC RA MẮT / CỔNG HỖ TRỢ CHUYỂN ĐỔI SỐ DOANH NGHIỆP / bdx.gov.vn chạy lên
@@ -283,21 +284,14 @@
         rays.blendingMode = BlendingMode.ADD;
         addBlur(rays, 4);
 
-        // mạng lưới STT 4 thu về tâm (khung cuối của STT 4 đứng hình, co về lõi)
+        // STT 4 phát tiếp phần đuôi (comp STT 4 dài 6 s): các tia rút ngược về bản đồ và lõi,
+        // bản đồ giữ nguyên vị trí (không zoom), rồi mờ dần khi quả cầu bay lên
         var N = c.layers.add(stt4Main);
-        N.name = "mang luoi STT4 thu ve tam";
+        N.name = "mang luoi STT4 rut ve ban do";
         N.timeRemapEnabled = true;
-        N.property("ADBE Time Remapping").expression = "Math.min(4.96 + time, 4.96)";
-        tr(N, "ADBE Anchor Point").setValue(CORE);
-        tr(N, "ADBE Position").setValue(CORE);
-        tr(N, "ADBE Scale").expression = "var s = ease(time, 0, 0.8, 100, 2); [s, s]";
-        tr(N, "ADBE Opacity").expression = "linear(time, 0.5, 0.85, 100, 0)";
+        N.property("ADBE Time Remapping").expression = "5 + time";
+        tr(N, "ADBE Opacity").expression = "linear(time, 0.7, 1.0, 100, 0)";
         N.outPoint = 1;
-        try {
-            var rb = N.property("ADBE Effect Parade").addProperty("CC Radial Fast Blur");
-            rb.property(1).setValue(CORE);
-            rb.property(2).expression = "ease(time, 0, 0.7, 0, 85)";
-        } catch (e) { log("Không thêm được CC Radial Fast Blur: " + e.toString()); }
 
         // hạt bị hút về tâm
         for (var p = 0; p < 50; p++) {
@@ -317,7 +311,7 @@
         var og = addGroup(orb, "cau"); addEllipse(og, 120); addFill(og, WHITE, 100);
         tr(orb, "ADBE Position").expression =
             "var u = ease(time, 0.7, " + T_BURST + ", 0, 1); [" + CORE[0] + ", " + CORE[1] + " + (" + (LOGO_C[1] - CORE[1]) + ") * u]";
-        tr(orb, "ADBE Scale").expression = "var s = time < 0.6 ? ease(time, 0.3, 0.6, 0, 100) : (time < " + T_BURST + " ? 100 : ease(time, " + T_BURST + ", " + (T_BURST + 0.25) + ", 260, 0)); [s, s]";
+        tr(orb, "ADBE Scale").expression = "var s = time < 0.7 ? ease(time, 0.45, 0.7, 0, 100) : (time < " + T_BURST + " ? 100 : ease(time, " + T_BURST + ", " + (T_BURST + 0.25) + ", 260, 0)); [s, s]";
         orb.blendingMode = BlendingMode.ADD;
         addBlur(orb, 12);
         addGlow(orb, 10, 80, 3.0);
@@ -423,11 +417,11 @@
         var N = c.layers.add(stt4Side);
         N.name = "STT4 man phu thu ve";
         N.timeRemapEnabled = true;
-        N.property("ADBE Time Remapping").expression = "4.96";
+        N.property("ADBE Time Remapping").expression = "5 + time";   // phần đuôi STT 4: tia rút về mép trong
         tr(N, "ADBE Anchor Point").setValue([SIDE_W, 700]);
         tr(N, "ADBE Position").setValue(inner);
-        tr(N, "ADBE Scale").expression = "var s = ease(time, 0, 0.8, 100, 2); [" + (mirror ? "-s" : "s") + ", s]";
-        tr(N, "ADBE Opacity").expression = "linear(time, 0.45, 0.8, 100, 0)";
+        tr(N, "ADBE Scale").setValue([mirror ? -100 : 100, 100]);
+        tr(N, "ADBE Opacity").expression = "linear(time, 0.4, 0.6, 100, 0)";
         N.blendingMode = BlendingMode.ADD;
         N.outPoint = 1;
 

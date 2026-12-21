@@ -22,6 +22,9 @@
     }
 
     var FPS = 30, SEG_START = 9, SEG = 5;
+    // Comp STT 4 dài thêm TAIL giây (không hiện trong STT 4, layer vẫn cắt ở giây 14):
+    // STT 5 phát tiếp đoạn này, các tia sáng rút ngược về bản đồ / lõi rồi mới hiện logo.
+    var TAIL = 1, RT = SEG;                     // RT: mốc bắt đầu rút (thời gian trong comp STT 4)
     var MAIN_W = 3328, MAIN_H = 1536, SIDE_W = 1200, SIDE_H = 1536;
     var CYAN = [0.25, 0.85, 1.0], VIOLET = [0.62, 0.42, 1.0], WHITE = [1, 1, 1],
         ICE = [0.6, 0.92, 1.0], GOLD = [1.0, 0.9, 0.62];
@@ -186,20 +189,26 @@
     function revealOpacity(t0, d, max) {
         return "linear(time, " + f3(t0) + ", " + f3(t0 + d) + ", 0, " + (max || 100) + ")";
     }
+    // thu nhỏ về 0 khi tia rút qua (biểu thức scale kết thúc bằng "[s, s]")
+    function shrinkAt(expr, r0, d) {
+        return expr.replace(/\[s, s\]\s*$/, "var kR = time < " + f3(r0) + " ? 1 : ease(time, " + f3(r0) + ", " + f3(r0 + (d || 0.15)) + ", 1, 0); [s * kR, s * kR]");
+    }
     // dây dữ liệu: nền mảnh mọc theo đường, đầu sao chổi sáng chạy trước, sau đó gói tin chạy mãi
-    function addDataLine(L, name, buildPath, t0, t1, color, width) {
+    // r0–r1: pha rút (đầu xa lùi ngược về điểm xuất phát, sao chổi chạy ngược theo)
+    function addDataLine(L, name, buildPath, t0, t1, color, width, r0, r1) {
+        var u = "var e = linear(time, " + f3(t0) + ", " + f3(t1) + ", 0, 100) * ease(time, " + f3(r0) + ", " + f3(r1) + ", 1, 0);\n";
         var g1 = addGroup(L, name + " nen");
         buildPath(g1); addStroke(g1, color, width, 75, 0, 0);
-        addTrim(g1, 0, 0).property("ADBE Vector Trim End").expression = "linear(time, " + f3(t0) + ", " + f3(t1) + ", 0, 100)";
+        addTrim(g1, 0, 0).property("ADBE Vector Trim End").expression = u + "e";
         var g2 = addGroup(L, name + " sao choi");
         buildPath(g2); addStroke(g2, WHITE, width * 2.4, 100, 0, 0);
         var t2 = addTrim(g2, 0, 0);
-        var u = "var e = linear(time, " + f3(t0) + ", " + f3(t1) + ", 0, 100);\n";
         t2.property("ADBE Vector Trim End").expression = u + "e";
         t2.property("ADBE Vector Trim Start").expression = u + "Math.max(0, e - 14)";
-        gtr(g2, "ADBE Vector Group Opacity").expression = "time < " + f3(t0) + " || time > " + f3(t1 + 0.08) + " ? 0 : 100";
+        gtr(g2, "ADBE Vector Group Opacity").expression = "(time >= " + f3(t0) + " && time <= " + f3(t1 + 0.08) + ") || (time >= " + f3(r0) + " && time < " + f3(r1) + ") ? 100 : 0";
         var g3 = addGroup(L, name + " goi tin");
         buildPath(g3);
+        addTrim(g3, 0, 100).property("ADBE Vector Trim End").expression = u + "time < " + f3(t1) + " ? 100 : e";
         var s3 = addStroke(g3, WHITE, width * 1.4, 100, 5, 46);
         dashFlow(s3, "-time * 140", L.name);
         gtr(g3, "ADBE Vector Group Opacity").expression = "time < " + f3(t1) + " ? 0 : linear(time, " + f3(t1) + ", " + f3(t1 + 0.4) + ", 0, 90)";
@@ -207,7 +216,7 @@
 
     // ================= PRECOMP: BẢN ĐỒ 34 TỈNH =================
     function buildMap(pre, M) {
-        var c = proj.items.addComp("STT4 ban do 34 tinh", MAIN_W, MAIN_H, 1, SEG, FPS);
+        var c = proj.items.addComp("STT4 ban do 34 tinh", MAIN_W, MAIN_H, 1, SEG + TAIL, FPS);
         c.parentFolder = pre;
         function addRings(g, polys, dy) {
             for (var p = 0; p < polys.length; p++)
@@ -255,9 +264,13 @@
 
     // ================= PRECOMP STT 4 MÀN CHÍNH =================
     function buildMainSeg(pre, M, mapComp, coreComp, FONT) {
-        var c = proj.items.addComp("STT4 lan toa - LED chinh", MAIN_W, MAIN_H, 1, SEG, FPS);
+        var c = proj.items.addComp("STT4 lan toa - LED chinh", MAIN_W, MAIN_H, 1, SEG + TAIL, FPS);
         c.parentFolder = pre;
         var CORE = M.core;
+        // lịch rút: tia sang màn phụ rút RT+0.25..0.55, cây mạng rút từ ngọn về gốc trong RT+0.35..0.8
+        var TM = 0;
+        for (var q0 = 0; q0 < M.edges.length; q0++) TM = Math.max(TM, M.edges[q0].t1);
+        function rAt(t) { return RT + 0.35 + 0.4 * (1 - Math.min(t, TM) / TM); }
 
         // bản đồ
         var mapL = c.layers.add(mapComp);
@@ -272,7 +285,7 @@
             addCurve(g, E.a, E.b, E.o, E.i);
             var st = addStroke(g, ICE, 2, 100, 6, 12);
             dashFlow(st, "-time * 40", "luoi phu");
-            gtr(g, "ADBE Vector Group Opacity").expression = revealOpacity(E.t0, 0.6, 55);
+            gtr(g, "ADBE Vector Group Opacity").expression = revealOpacity(E.t0, 0.6, 55) + " * linear(time, " + f3(RT + 0.3) + ", " + f3(RT + 0.6) + ", 1, 0)";
         }
         mesh.blendingMode = BlendingMode.ADD;
 
@@ -281,7 +294,7 @@
             var ED = M.edges[e];
             var L = newShape(c, "duong du lieu toi " + ED.to);
             (function (ED) {
-                addDataLine(L, "duong", function (g) { addCurve(g, ED.a, ED.b, ED.o, ED.i); }, ED.t0, ED.t1, CYAN, 3);
+                addDataLine(L, "duong", function (g) { addCurve(g, ED.a, ED.b, ED.o, ED.i); }, ED.t0, ED.t1, CYAN, 3, rAt(ED.t1), rAt(ED.t0));
             })(ED);
             L.blendingMode = BlendingMode.ADD;
             addGlow(L, 30, 10, 0.9);
@@ -294,7 +307,7 @@
                 var pts = [CORE, [kx, y], [side < 0 ? -20 : MAIN_W + 20, y]];
                 var X = newShape(c, "duong sang man " + (side < 0 ? "trai " : "phai ") + (s + 1));
                 (function (pts) {
-                    addDataLine(X, "duong", function (g) { addPath(g, pts, null, null, false); }, T_NET + s * 0.04, T_EDGE + s * 0.04, CYAN, 4);
+                    addDataLine(X, "duong", function (g) { addPath(g, pts, null, null, false); }, T_NET + s * 0.04, T_EDGE + s * 0.04, CYAN, 4, RT + 0.25 + s * 0.03, RT + 0.55 + s * 0.03);
                 })(pts);
                 X.blendingMode = BlendingMode.ADD;
                 addGlow(X, 20, 16, 1.6);
@@ -309,7 +322,7 @@
             var gd = addGroup(dl, "diem " + (d + 1));
             addEllipse(gd, O.s); addFill(gd, DCOL[O.k], 100);
             gtr(gd, "ADBE Vector Position").setValue(O.p);
-            gtr(gd, "ADBE Vector Scale").expression = popScale(O.t0, 170);
+            gtr(gd, "ADBE Vector Scale").expression = shrinkAt(popScale(O.t0, 170), rAt(O.t0));
             gtr(gd, "ADBE Vector Group Opacity").expression =
                 "var t0 = " + f3(O.t0) + "; time < t0 ? 0 : 65 + 25 * Math.sin((time - t0) * 6 + " + (d % 7) + ")";
         }
@@ -324,7 +337,7 @@
             var g1 = addGroup(gn, "cham"); addEllipse(g1, 14); addFill(g1, WHITE, 100);
             var g2 = addGroup(gn, "vong"); addEllipse(g2, 34); addStroke(g2, CYAN, 3, 100, 0, 0);
             gtr(gn, "ADBE Vector Position").setValue(N.pos);
-            gtr(gn, "ADBE Vector Scale").expression = popScale(N.t, 170);
+            gtr(gn, "ADBE Vector Scale").expression = shrinkAt(popScale(N.t, 170), rAt(N.t));
             var gw = addGroup(nl, "song " + N.name);
             addEllipse(gw, 30); addStroke(gw, ICE, 3, 100, 0, 0);
             gtr(gw, "ADBE Vector Position").setValue(N.pos);
@@ -338,7 +351,7 @@
         var lbl = [["hoang_sa", "QĐ. Hoàng Sa"], ["truong_sa", "QĐ. Trường Sa"]];
         for (var b = 0; b < lbl.length; b++) {
             var T = addText(c, "nhan " + lbl[b][1], lbl[b][1], FONT, 30, [0.88, 0.93, 1], M.island_labels[lbl[b][0]]);
-            tr(T, "ADBE Opacity").expression = revealOpacity(M.islands[lbl[b][0]].t + 0.2, 0.5);
+            tr(T, "ADBE Opacity").expression = revealOpacity(M.islands[lbl[b][0]].t + 0.2, 0.5) + " * linear(time, " + f3(RT + 0.3) + ", " + f3(RT + 0.55) + ", 1, 0)";
         }
 
         // lõi sáng: tiếp từ STT 3 (cùng góc xoay), thu nhỏ thành tâm mạng
@@ -347,7 +360,7 @@
         tr(C, "ADBE Position").setValue(CORE);
         C.startTime = -4;                       // thời gian trong lõi = thời gian STT 3
         C.inPoint = T_NET;
-        C.outPoint = SEG;
+        C.outPoint = SEG + TAIL;
         tr(C, "ADBE Rotate Z").expression =
             "var tt = time + 4, T = 3.72, R = 40 * T + 90 * T * T;\n" +
             "R + 709 * (1 - Math.exp(-3 * (tt - T))) / 3 + 30 * (tt - T)";
@@ -385,7 +398,7 @@
 
     // ================= PRECOMP STT 4 MÀN PHỤ (hướng màn TRÁI: mép trong x=1200) =================
     function buildSideSeg(pre) {
-        var c = proj.items.addComp("STT4 lan toa - LED phu (huong trai)", SIDE_W, SIDE_H, 1, SEG, FPS);
+        var c = proj.items.addComp("STT4 lan toa - LED phu (huong trai)", SIDE_W, SIDE_H, 1, SEG + TAIL, FPS);
         c.parentFolder = pre;
         var SPEED = 720;
         var t0 = T_EDGE - 0.05;
@@ -406,14 +419,16 @@
                 // nhánh: bắt đầu khi xung sáng của đường mẹ đi tới điểm rẽ
                 var P = routes[R.from];
                 a = P.a + (P.b - P.a) * R.at / P.len; b = a + dur;
+                R.r0 = RT; R.r1 = RT + 0.25;           // nhánh rút xong trước khi đường mẹ lùi qua điểm rẽ
             } else {
                 a = Math.max(t0, R.arrive - dur); b = a + dur;
                 if (a > t0) { b = R.arrive; }
             }
+            if (R.r0 === undefined) { R.r0 = RT; R.r1 = RT + 0.35; }   // rút về mép trong, sang màn chính
             R.a = a; R.b = b; R.len = pathLen(R.pts); R.t = b;
             var L = newShape(c, "duong du lieu " + (r + 1) + (R.icon ? " - " + R.icon : ""));
             (function (pts) {
-                addDataLine(L, "duong", function (g) { addPath(g, pts, null, null, false); }, a, b, CYAN, 4);
+                addDataLine(L, "duong", function (g) { addPath(g, pts, null, null, false); }, a, b, CYAN, 4, R.r0, R.r1);
             })(R.pts);
             // chấm ở các góc gãy
             var gk = addGroup(L, "cham goc");
@@ -423,7 +438,7 @@
                 e.property("ADBE Vector Ellipse Position").setValue(R.pts[k]);
             }
             addFill(gk, WHITE, 100);
-            gtr(gk, "ADBE Vector Group Opacity").expression = revealOpacity(a + 0.2, 0.3);
+            gtr(gk, "ADBE Vector Group Opacity").expression = revealOpacity(a + 0.2, 0.3) + " * linear(time, " + f3(R.r0) + ", " + f3(R.r1) + ", 1, 0)";
             L.blendingMode = BlendingMode.ADD;
             addGlow(L, 20, 16, 1.6);
         }
@@ -439,7 +454,7 @@
             addEllipse(go, 228); addStroke(go, ICE, 3, 80, 10, 14);
             gtr(go, "ADBE Vector Rotation").expression = "time * 40";
             drawIcon(I, Q.icon);
-            tr(I, "ADBE Scale").expression = popScale(Q.t, 125);
+            tr(I, "ADBE Scale").expression = shrinkAt(popScale(Q.t, 125), Q.r0, 0.2);
             I.blendingMode = BlendingMode.ADD;
             var gl = addGlow(I, 30, 18, 1.2);
             if (gl) gl.property("ADBE Glo2-0004").expression =
@@ -463,6 +478,7 @@
             gtr(gd, "ADBE Vector Group Opacity").expression =
                 "var t0 = " + f3(td) + "; time < t0 ? 0 : 60 + 40 * Math.sin((time - t0) * 6 + " + (d % 7) + ")";
         }
+        tr(dl, "ADBE Opacity").expression = "linear(time, " + f3(RT) + ", " + f3(RT + 0.3) + ", 100, 0)";
         dl.blendingMode = BlendingMode.ADD;
         addGlow(dl, 30, 10, 1.6);
         return c;
