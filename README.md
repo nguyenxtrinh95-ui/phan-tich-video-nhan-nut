@@ -12,6 +12,7 @@ Phân tích và dựng visual LED cho nghi thức nhấn nút ra mắt: phân t�
 | `ae-scripts/dung_dem_nguoc.jsx` | Script dựng STT 2 ĐẾM NGƯỢC (giây 0–5 của video chính 20 s) cho màn chính và màn phụ |
 | `ae-scripts/dung_hoi_tu.jsx` | Script dựng STT 3 BẤM NÚT – HỘI TỤ (giây 5–9 của video chính); tách màn phụ thành TRÁI / PHẢI |
 | `ae-scripts/dung_lan_toa.jsx` | Script dựng STT 4 LAN TỎA – KẾT NỐI (giây 9–14): bản đồ 34 tỉnh, thành có QĐ. Hoàng Sa, QĐ. Trường Sa, mạng lưới, icon màn phụ |
+| `ae-scripts/dung_reveal_logo.jsx` | Script dựng STT 5 REVEAL LOGO & TÊN CỔNG (giây 14–20) |
 | `ae-scripts/du_lieu_ban_do_vn.jsx` | Dữ liệu bản đồ đã chiếu sang tọa độ màn chính (sinh tự động, không sửa tay) |
 | `tools/tao_du_lieu_ban_do.py` | Sinh `du_lieu_ban_do_vn.jsx` từ `data/ban_do_34_tinh_bdx.json` |
 | `data/ban_do_34_tinh_bdx.json` | Ranh giới 34 tỉnh, thành trích từ bản đồ trên bdx.tkstandardtech.com |
@@ -76,6 +77,15 @@ Chép `dung_lan_toa.jsx` **và** `du_lieu_ban_do_vn.jsx` vào cùng thư mục, 
 - Màn phụ: đường dữ liệu vào từ mép trong ở đúng độ cao đường của màn chính, lan lên; icon văn phòng 10,8, cửa hàng 11,25, nhà máy 11,75.
 - Đoạn STT 4 trên màn chính để chế độ Normal (bản đồ có mặt tô; Add sẽ cháy trắng).
 
+## Reveal logo & tên cổng (STT 5)
+
+Chạy `ae-scripts/dung_reveal_logo.jsx` sau `dung_lan_toa.jsx`. Log ở `build_log_stt5.txt`. Script tự import `bdx-logo-white.png` và `Logo_Bộ_Khoa_học_và_Công_nghệ_năm_2025.png` từ thư mục chứa project.
+
+- Mốc (timecode video chính): 14,0–14,8 mạng lưới STT 4 đứng hình và co về lõi (kèm radial blur, hạt bị hút) → 14,7–15,0 quả cầu sáng bay lên vị trí logo → **15,0 nổ sáng, logo BDX hiện** (đặt chime ở đây) → 15,6 ánh kim (vàng–trắng) quét ngang logo, lặp mỗi 3 s → 15,7 / 16,0 / 16,3 lần lượt chạy lên: CHÍNH THỨC RA MẮT, CỔNG HỖ TRỢ CHUYỂN ĐỔI SỐ DOANH NGHIỆP, bdx.gov.vn (tất cả trong y < 780) → 16,0–17,5 nửa dưới vẽ dải line-art: nhà máy, cửa hàng, văn phòng, biểu đồ, AI.
+- Màn phụ: hai comp riêng TRÁI / PHẢI (có chữ nên không lật). Phần STT 4 thu về mép trong; logo Bộ KH&CN + logo BDX ở trên, CHÍNH THỨC / RA MẮT cỡ lớn có ánh kim quét.
+- Giữ hình tới 20 s (tia sáng xoay chậm, hạt bay lên, ánh kim lặp). Chưa có đoạn loop kết thúc riêng nếu MC nói lâu hơn.
+- Phải chạy lại STT 5 mỗi khi chạy lại STT 4 (STT 5 dùng comp của STT 4).
+
 ### Lưu ý khi viết script AE
 
 - Trong ExtendScript của AE, nối chuỗi với đối tượng lỗi (`"..." + e`) sinh ra lỗi mới và che mất lỗi gốc: luôn dùng `e.toString()`.
@@ -85,9 +95,10 @@ Chép `dung_lan_toa.jsx` **và** `du_lieu_ban_do_vn.jsx` vào cùng thư mục, 
 
 ### Còn phải làm
 
-- Thay hai khung giữ chỗ `THAY LOGO BO KH&CN`, `THAY LOGO BDX` bằng file logo thật.
+- Video chờ (STT 1): thay hai khung giữ chỗ `THAY LOGO BO KH&CN`, `THAY LOGO BDX` bằng hai file logo đã có trong thư mục project.
 - Thêm nhạc ambient công nghệ loop 15 s.
 - STT 2: thêm tiếng tick mỗi nhịp và riser dồn tới giây 5.
 - STT 3: SFX hút năng lượng + boom đúng 8,72 s.
 - STT 4: whoosh theo đường dữ liệu, nhạc cao trào.
+- STT 5: chime lúc logo hiện (15,0 s), nhạc giữ cao trào; cân nhắc thêm đoạn loop giữ hình sau 20 s.
 - Render (chưa render): chốt với đơn vị LED codec, fps, xuất 1 file ghép hay 3 file riêng.
