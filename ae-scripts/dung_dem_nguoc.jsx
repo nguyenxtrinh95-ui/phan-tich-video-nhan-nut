@@ -296,12 +296,12 @@
         // ---- số đếm ở giữa lòng vòng cung, phía trên vòng 3 và 4 ----
         var NUM_Y = 200;
         var NUM_SIZE = 330;
-        addCountdown(c, [cx, NUM_Y], NUM_SIZE, 300, FONT_NUM, 1.0);
+        addCountdown(c, [cx, NUM_Y], NUM_SIZE, 300, FONT_NUM, 1.0, 0.08, 1.4);
         return c;
     }
 
     // vòng đếm giờ + số 5→1 + hạt vỡ; dùng cho cả màn chính và màn phụ
-    function addCountdown(c, center, numSize, ringD, FONT_NUM, burstScale) {
+    function addCountdown(c, center, numSize, ringD, FONT_NUM, burstScale, glowR, glowI) {
         // vòng nền mờ + vạch chia xoay
         var base = c.layers.addShape(); base.name = "vong dem gio nen";
         var bg1 = addGroup(base, "vong nen"); addEllipse(bg1, ringD); addStroke(bg1, VIOLET, ringD * 0.02, 60, 0, 0);
@@ -333,7 +333,7 @@
                 "t < 0.12 ? linear(t, 0, 0.12, 0, 100) : (t > 0.72 ? linear(t, 0.72, 0.98, 100, 0) : 100)";
             var bl = addBlur(T, 0);
             if (bl) bl.property("ADBE Gaussian Blur 2-0001").expression = tl + "t > 0.72 ? linear(t, 0.72, 1, 0, " + (numSize * 0.08).toFixed(0) + ") : 0";
-            addGlow(T, 45, numSize * 0.08, 1.4, CYAN, VIOLET);
+            addGlow(T, 45, numSize * glowR, glowI, CYAN, VIOLET);
 
             var B = c.layers.add(findItem("STT2 hat vo", "Composition"));
             B.name = "hat vo so " + n;
@@ -349,8 +349,8 @@
     function buildSideSeg(pre, FONT_NUM) {
         var c = proj.items.addComp("STT2 dem nguoc - LED phu", SIDE_W, SIDE_H, 1, SEG, FPS);
         c.parentFolder = pre;
-        // số đếm cỡ lớn, cao ~900 px, nằm giữa màn
-        addCountdown(c, [600, 720], 1250, 1060, FONT_NUM, 3.0);
+        // số đếm cỡ lớn (chữ cao ~720 px) trong vòng Ø980, giữa màn, trên vùng người che
+        addCountdown(c, [600, 640], 1000, 980, FONT_NUM, 2.6, 0.04, 0.8);
         return c;
     }
 
