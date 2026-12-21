@@ -97,6 +97,20 @@
         t.property("ADBE Tint-0001").setValue(black); t.property("ADBE Tint-0002").setValue(white);
         return t;
     }
+    // mask elip viền mềm theo khung footage: footage nền đen (không tuyệt đối) hoà Screen không lộ khung chữ nhật
+    function softMask(L, feather) {
+        var w = L.source.width, h = L.source.height, k = 0.5523, rx = w / 2, ry = h / 2, cx = w / 2, cy = h / 2;
+        var s = new Shape();
+        s.vertices = [[cx, cy - ry], [cx + rx, cy], [cx, cy + ry], [cx - rx, cy]];
+        s.inTangents = [[-rx * k, 0], [0, -ry * k], [rx * k, 0], [0, ry * k]];
+        s.outTangents = [[rx * k, 0], [0, ry * k], [-rx * k, 0], [0, -ry * k]];
+        s.closed = true;
+        var m = L.property("ADBE Mask Parade").addProperty("ADBE Mask Atom");
+        m.property("ADBE Mask Shape").setValue(s);
+        var f = Math.min(w, h) * (feather || 0.35);
+        m.property("ADBE Mask Feather").setValue([f, f]);
+        return m;
+    }
     function glow(L, thr, rad, inten, a, b) {
         var g = L.property("ADBE Effect Parade").addProperty("ADBE Glo2");
         g.property("ADBE Glo2-0002").setValue(thr); g.property("ADBE Glo2-0003").setValue(rad); g.property("ADBE Glo2-0004").setValue(inten);
@@ -254,6 +268,7 @@
         }
         var FL = addFoot(c, F.flash, { name: "chop mo dau dem nguoc", start: 0.2, scale: 60, pos: [CX, NUM_Y], mode: BlendingMode.SCREEN, outP: 2.0 });
         tint(FL, [0, 0, 0], [0.75, 0.92, 1]);
+        softMask(FL, 0.4);
 
         // đếm ngược 5 -> 1
         for (var k = 0; k < 5; k++) {
@@ -277,6 +292,7 @@
             C.moveAfter(N);
             var O = addFoot(c, F.of, { name: "loe sang so " + n, start: t0 - 0.5, scale: 70, pos: [nx, NUM_Y], mode: BlendingMode.SCREEN, outP: t0 + 1.2 });
             O.moveAfter(C);
+            softMask(O, 0.4);
             var RG = addFoot(c, F.ring, { name: "vong cong nghe chuyen so " + n, start: t1 - 0.7, scale: 70, pos: [nx, NUM_Y], mode: BlendingMode.ADD, outP: t1 + 1 });
             tint(RG, [0, 0.05, 0.2], [0.7, 0.92, 1]);
             audio(c, F.aDong, t0, -4);
