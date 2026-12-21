@@ -210,7 +210,7 @@ out = {
     "islands": {k: {"t": round(t_arr[idx[name]], 3), "polys": v}
                 for (k, v), name in zip(islands.items(), ("QĐ. Hoàng Sa", "QĐ. Trường Sa"))},
     "island_labels": {"hoang_sa": [round(c, 1) for c in proj(112, 15.75)],
-                      "truong_sa": [round(c, 1) for c in proj(112.5, 9.9)]},
+                      "truong_sa": [round(c, 1) for c in proj(118.6, 9.4)]},   # lệch phải cụm đảo để không bị đường dữ liệu đè,
     "nodes": [{"name": n["name"], "pos": n["pos"], "t": round(t_arr[i], 3)} for i, n in enumerate(nodes)],
     "edges": edges,
     "mesh": mesh,

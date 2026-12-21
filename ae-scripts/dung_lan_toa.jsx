@@ -233,7 +233,7 @@
             addTrim(gV, 0, 0).property("ADBE Vector Trim End").expression = "linear(time, " + f3(P.t) + ", " + f3(P.t + 0.5) + ", 0, 100)";
             var gS = addGroup(L, "chop sang");
             addRings(gS, P.polys, 0); addFill(gS, [0.85, 0.95, 1], 100, true);
-            gtr(gS, "ADBE Vector Group Opacity").expression = "var t0 = " + f3(P.t) + "; time < t0 ? 0 : 75 * Math.exp(-3.5 * (time - t0)) * linear(time, t0, t0 + 0.15, 0, 1)";
+            gtr(gS, "ADBE Vector Group Opacity").expression = "var t0 = " + f3(P.t) + "; time < t0 ? 0 : 45 * Math.exp(-3.5 * (time - t0)) * linear(time, t0, t0 + 0.15, 0, 1)";
             var gT = addGroup(L, "mat tren");
             addRings(gT, P.polys, 0); addFill(gT, MAP_TOP, 72, true);
             gtr(gT, "ADBE Vector Group Opacity").expression = revealOpacity(P.t + 0.05, 0.5);
@@ -262,7 +262,7 @@
         // bản đồ
         var mapL = c.layers.add(mapComp);
         mapL.name = "ban do 34 tinh";
-        addGlow(mapL, 55, 18, 0.7);
+        addGlow(mapL, 80, 14, 0.35);
 
         // lưới phụ nối các tỉnh với nhau
         var mesh = newShape(c, "luoi phu ket noi");
@@ -392,15 +392,17 @@
         var t0 = T_EDGE - 0.05;
         // ba đường vào icon + hai đường trang trí lan lên trên
         var routes = [
-            { pts: [[1220, SIDE_Y[0]], [990, SIDE_Y[0]], [760, 410], [760, 362]], icon: "van phong", c: [760, 255], delay: 0.0 },
-            { pts: [[1220, SIDE_Y[1]], [720, SIDE_Y[1]], [500, 480], [418, 480]], icon: "cua hang", c: [310, 480], delay: 0.35 },
-            { pts: [[1220, SIDE_Y[2]], [1010, SIDE_Y[2]], [830, 940], [618, 940]], icon: "nha may", c: [510, 940], delay: 0.7 },
+            { pts: [[1220, SIDE_Y[0]], [990, SIDE_Y[0]], [760, 410], [760, 362]], icon: "van phong", c: [760, 255], arrive: 1.75 },
+            { pts: [[1220, SIDE_Y[1]], [720, SIDE_Y[1]], [500, 480], [418, 480]], icon: "cua hang", c: [310, 480], arrive: 2.25 },
+            { pts: [[1220, SIDE_Y[2]], [1010, SIDE_Y[2]], [830, 940], [618, 940]], icon: "nha may", c: [510, 940], arrive: 2.75 },
             { pts: [[1220, 590], [1110, 590], [1110, 180], [980, 50]], icon: null, delay: 0.15 },
             { pts: [[1220, 820], [330, 820], [160, 650], [160, 120]], icon: null, delay: 0.5 }
         ];
         for (var r = 0; r < routes.length; r++) {
             var R = routes[r];
-            var a = t0 + R.delay, b = a + pathLen(R.pts) / SPEED;
+            var dur = pathLen(R.pts) / SPEED;
+            var a = R.arrive ? Math.max(t0, R.arrive - dur) : t0 + R.delay, b = R.arrive ? a + dur : a + dur;
+            if (R.arrive && a > t0) { b = R.arrive; }
             R.t = b;
             var L = newShape(c, "duong du lieu " + (r + 1) + (R.icon ? " - " + R.icon : ""));
             (function (pts) {
@@ -493,19 +495,20 @@
         var segMain = buildMainSeg(pre, M, mapComp, core, FONT);
         var segSide = buildSideSeg(pre);
 
-        function placeSeg(comp, seg, mirror) {
+        function placeSeg(comp, seg, mirror, normal) {
             removeLayersWithPrefix(comp, "STT4");
             var S = comp.layers.add(seg);
             S.name = "STT4 - lan toa ket noi (00:09-00:14)";
             S.startTime = SEG_START;
             S.outPoint = SEG_START + SEG;
-            S.blendingMode = BlendingMode.ADD;
+            // màn chính để Normal: bản đồ có mặt tô, cộng sáng lên nền tím sẽ cháy trắng
+            S.blendingMode = normal ? BlendingMode.NORMAL : BlendingMode.ADD;
             if (mirror) tr(S, "ADBE Scale").setValue([-100, 100]);
             for (var i = 1; i <= comp.numLayers; i++) {
                 if (comp.layer(i).name.indexOf("HUONG DAN") === 0) comp.layer(i).moveToBeginning();
             }
         }
-        placeSeg(main, segMain, false);
+        placeSeg(main, segMain, false, true);
         placeSeg(left, segSide, false);
         placeSeg(right, segSide, true);
 
