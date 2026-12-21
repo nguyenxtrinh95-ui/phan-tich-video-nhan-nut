@@ -10,6 +10,8 @@ Phân tích và dựng visual LED cho nghi thức nhấn nút ra mắt: phân t�
 | `docs/phan-tich-kich-ban-6-nguoi.md` | Phân tích kịch bản "V2_Bấm nút 6 người": kiểm tra thông số màn, vấn đề cần sửa, điểm cần làm rõ |
 | `ae-scripts/dung_video_cho.jsx` | Script After Effects dựng VIDEO CHỜ (STT 1, loop 15 s, 30 fps) cho màn chính 3328×1536 và màn phụ 1200×1536 |
 | `ae-scripts/thay_logo_video_cho.jsx` | Thay khung giữ chỗ logo ở màn phụ video chờ bằng logo thật, sửa ngay trong project (không dựng lại STT 1) |
+| `ae-scripts/bo_tri_nut.jsx` | Bố cục vòng nút dùng chung (6 nút hoặc 5 nút theo tên project) |
+| `ae-scripts/dung_lai_toan_bo.jsx` | Dựng lại toàn bộ STT 1→5 trong project đang mở |
 | `ae-scripts/dung_dem_nguoc.jsx` | Script dựng STT 2 ĐẾM NGƯỢC (giây 0–5 của video chính 20 s) cho màn chính và màn phụ |
 | `ae-scripts/dung_hoi_tu.jsx` | Script dựng STT 3 BẤM NÚT – HỘI TỤ (giây 5–9 của video chính); tách màn phụ thành TRÁI / PHẢI |
 | `ae-scripts/dung_lan_toa.jsx` | Script dựng STT 4 LAN TỎA – KẾT NỐI (giây 9–14): bản đồ 34 tỉnh, thành có QĐ. Hoàng Sa, QĐ. Trường Sa, mạng lưới, icon màn phụ |
@@ -88,6 +90,15 @@ Chạy `ae-scripts/dung_reveal_logo.jsx` sau `dung_lan_toa.jsx`. Log ở `build_
 - Màn phụ: hai comp riêng TRÁI / PHẢI (có chữ nên không lật). Phần STT 4 thu về mép trong; logo Bộ KH&CN + logo BDX ở trên, CHÍNH THỨC / RA MẮT cỡ lớn có ánh kim quét.
 - Giữ hình tới 20 s (tia sáng xoay chậm, hạt bay lên, ánh kim lặp). Chưa có đoạn loop kết thúc riêng nếu MC nói lâu hơn.
 - Phải chạy lại STT 5 mỗi khi chạy lại STT 4 (STT 5 dùng comp của STT 4).
+
+## Bản 5 nút (project `bamnut 5nut.aep`)
+
+`ae-scripts/bo_tri_nut.jsx` chứa bố cục vòng nút dùng chung cho STT 1–4 và tự chọn theo tên file project đang mở:
+
+- Tên có `5nut`: 5 vòng Ø320 (thu nhỏ 80 %), thẳng hàng ở y 660, cách nhau 550 px (tâm x 564 / 1114 / 1664 / 2214 / 2764). Lõi sáng STT 3–4 có vành 5 điểm. Ở màn chính STT 2, số 5→1 được thay bằng 5 chữ ĐỒNG HÀNH, KHAI MỞ, KIẾN TẠO, KẾT NỐI, TĂNG TRƯỞNG (y 285, có khung ngoặc và thanh tiến trình thu dần về giữa). Vòng chưa tới lượt thì mờ, tới chữ thứ n thì vòng thứ n (tính từ trái) bừng sáng và giữ sáng. Màn phụ vẫn đếm số 5→1.
+- Tên khác (`bamnut.aep`): bản 6 nút như cũ, không đổi gì.
+
+Đổi bố cục thì chạy `ae-scripts/dung_lai_toan_bo.jsx`: xóa thư mục `VIDEO CHINH` rồi chạy lần lượt STT 1→5 (log ở `dung_lai_toan_bo_log.txt`). Phải dựng lại cả chuỗi vì dựng lại video chờ làm mất nguồn của các layer nền trong video chính.
 
 ### Lưu ý khi viết script AE
 
