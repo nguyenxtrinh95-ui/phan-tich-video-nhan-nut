@@ -84,7 +84,7 @@ Chép `dung_lan_toa.jsx` **và** `du_lieu_ban_do_vn.jsx` vào cùng thư mục, 
 
 Chạy `ae-scripts/dung_reveal_logo.jsx` sau `dung_lan_toa.jsx`. Log ở `build_log_stt5.txt`. Script tự import `bdx-logo-white.png` và `Logo_Bộ_Khoa_học_và_Công_nghệ_năm_2025.png` từ thư mục chứa project.
 
-- Mốc (timecode video chính): 14,0–14,8 mạng lưới STT 4 đứng hình và co về lõi (kèm radial blur, hạt bị hút) → 14,7–15,0 quả cầu sáng bay lên vị trí logo → **15,0 nổ sáng, logo BDX hiện** (đặt chime ở đây) → 15,6 ánh kim (vàng–trắng) quét ngang logo, lặp mỗi 3 s → 15,7 / 16,0 / 16,3 lần lượt chạy lên: CHÍNH THỨC RA MẮT, CỔNG HỖ TRỢ CHUYỂN ĐỔI SỐ DOANH NGHIỆP, bdx.gov.vn (tất cả trong y < 780) → 16,0–17,5 nửa dưới vẽ dải line-art: nhà máy, cửa hàng, văn phòng, biểu đồ, AI.
+- Mốc (timecode video chính): 14,0–14,8 các tia sáng rút ngược: màn phụ rút về mép trong, màn chính rút từ ngọn về bản đồ và lõi; bản đồ đứng yên, không zoom (comp STT 4 dài thêm 1 s cho đoạn đuôi này, STT 5 phát tiếp) → 14,7–15,0 quả cầu sáng bay lên vị trí logo → **15,0 nổ sáng, logo BDX hiện** (đặt chime ở đây) → 15,6 ánh kim (vàng–trắng) quét ngang logo, lặp mỗi 3 s → 15,7 / 16,0 / 16,3 lần lượt chạy lên: CHÍNH THỨC RA MẮT, CỔNG HỖ TRỢ CHUYỂN ĐỔI SỐ DOANH NGHIỆP, bdx.gov.vn (tất cả trong y < 780) → 16,0–17,5 nửa dưới vẽ dải line-art: nhà máy, cửa hàng, văn phòng, biểu đồ, AI.
 - Màn phụ: hai comp riêng TRÁI / PHẢI (có chữ nên không lật). Phần STT 4 thu về mép trong; logo Bộ KH&CN + logo BDX ở trên, CHÍNH THỨC / RA MẮT cỡ lớn có ánh kim quét.
 - Giữ hình tới 20 s (tia sáng xoay chậm, hạt bay lên, ánh kim lặp). Chưa có đoạn loop kết thúc riêng nếu MC nói lâu hơn.
 - Phải chạy lại STT 5 mỗi khi chạy lại STT 4 (STT 5 dùng comp của STT 4).
