@@ -105,7 +105,7 @@
     }
     function blur(L, v) {
         var b = L.property("ADBE Effect Parade").addProperty("ADBE Gaussian Blur 2");
-        b.property("ADBE Gaussian Blur 2-0001").setValue(v); b.property("ADBE Gaussian Blur 2-0003").setValue(1);
+        b.property("ADBE Gaussian Blur 2-0001").setValue(v); b.property("ADBE Gaussian Blur 2-0003").setValue(0);   // không lặp mép: tránh quầng bị cắt vuông
         return b;
     }
     // shape
@@ -253,7 +253,7 @@
             addFoot(c, F.shock, { name: "song xung kich nut " + (i + 1), start: 0, scale: 35, pos: [btnX(i), BTN_Y], mode: BlendingMode.ADD, outP: 1.8 });
         }
         var FL = addFoot(c, F.flash, { name: "chop mo dau dem nguoc", start: 0.2, scale: 60, pos: [CX, NUM_Y], mode: BlendingMode.SCREEN, outP: 2.0 });
-        tint(FL, [0, 0.02, 0.08], [0.75, 0.92, 1]);
+        tint(FL, [0, 0, 0], [0.75, 0.92, 1]);
 
         // đếm ngược 5 -> 1
         for (var k = 0; k < 5; k++) {
@@ -299,7 +299,7 @@
 
         // chớp trắng
         var FX = addFoot(c, F.flash, { name: "chop lon", start: 12.85, scale: 150, pos: [CX, NUM_Y], mode: BlendingMode.SCREEN, outP: 15.6 });
-        tint(FX, [0, 0.02, 0.08], [0.85, 0.95, 1]);
+        tint(FX, [0, 0, 0], [0.85, 0.95, 1]);
         addFoot(c, F.of2, { name: "loe trang", start: 13.4, scale: 160, pos: [CX, NUM_Y], mode: BlendingMode.ADD, outP: 14.7 });
         var WS = c.layers.addSolid([1, 1, 1], "chop trang", W, H, 1, D2);
         tr(WS, "ADBE Opacity").expression = "time < 13.85 ? linear(time, 13.55, 13.85, 0, 100) : linear(time, 14.1, 14.9, 100, 0)";
