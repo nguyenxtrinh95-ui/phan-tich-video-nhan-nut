@@ -10,6 +10,7 @@ Phân tích và dựng visual LED cho nghi thức nhấn nút ra mắt: phân t�
 | `docs/phan-tich-kich-ban-6-nguoi.md` | Phân tích kịch bản "V2_Bấm nút 6 người": kiểm tra thông số màn, vấn đề cần sửa, điểm cần làm rõ |
 | `ae-scripts/dung_video_cho.jsx` | Script After Effects dựng VIDEO CHỜ (STT 1, loop 15 s, 30 fps) cho màn chính 3328×1536 và màn phụ 1200×1536 |
 | `ae-scripts/dung_dem_nguoc.jsx` | Script dựng STT 2 ĐẾM NGƯỢC (giây 0–5 của video chính 20 s) cho màn chính và màn phụ |
+| `ae-scripts/dung_hoi_tu.jsx` | Script dựng STT 3 BẤM NÚT – HỘI TỤ (giây 5–9 của video chính); tách màn phụ thành TRÁI / PHẢI |
 | `ae-scripts/chay_dung_video_cho.jsx` | Script bọc: chạy `dung_video_cho.jsx` qua `$.evalFile` và ghi `chay_log.txt` |
 | `ae-scripts/xuat_khung_kiem_tra.jsx` | Xuất ảnh PNG các khung hình kiểm tra vào thư mục `khung_kiem_tra` cạnh script |
 | `ae-scripts/dump_project.jsx` | Script chỉ đọc: ghi danh sách comp, layer, footage của project đang mở ra file text |
@@ -53,6 +54,14 @@ Chạy `ae-scripts/dung_dem_nguoc.jsx` **sau** `dung_video_cho.jsx` (dùng lại
 - Màn chính: tên lễ mờ đi, số (Chakra Petch Bold 330 pt) đặt ở giữa phía trên vòng 3–4 (y ≈ 50–350). 6 vòng xoay nhanh dần tới 4× và sáng dần; mỗi nhịp có lóe sáng, sóng lan và sao chổi chạy dọc đường nối.
 - Màn phụ: số 1000 pt (chữ cao ~720 px) trong vòng Ø980.
 
+## Bấm nút – hội tụ (STT 3)
+
+Chạy `ae-scripts/dung_hoi_tu.jsx` sau `dung_dem_nguoc.jsx`. Log ở `build_log_stt3.txt`.
+
+- Lần chạy đầu đổi tên comp màn phụ thành `VIDEO CHINH - LED phu TRAI 1200x1536` và nhân bản ra `... PHAI ...`, vì tia ở hai màn phụ chạy ngược hướng (từ mép ngoài vào phía màn chính). Màn phải dùng cùng precomp, lật ngang. `dung_dem_nguoc.jsx` khi chạy lại sẽ đặt đếm ngược vào cả hai comp.
+- Mốc (timecode video chính): 5,00 bấm, 6 vòng lóe và phát sóng, 6 tia bắn vào tâm (giữa vòng 3 và 4) → 5,55 tia chạm, lõi sáng vành 6 điểm bừng lên, hạt năng lượng bị hút vào → vòng tắt dần, lõi xoay nhanh dần, tia sáng quanh lõi mạnh dần → **8,72 chớp trắng toàn màn** (đặt tiếng boom, cue pháo giấy / khói lạnh ở khung này) → 8,9–9,6 flash tắt dần, còn lõi sáng làm điểm xuất phát cho STT 4.
+- Màn phụ: 6 tia chụm dần về phía màn chính, hạt chạy vào, vệt sáng ở mép trong, chớp trắng cùng lúc.
+
 ### Lưu ý khi viết script AE
 
 - Trong ExtendScript của AE, nối chuỗi với đối tượng lỗi (`"..." + e`) sinh ra lỗi mới và che mất lỗi gốc: luôn dùng `e.toString()`.
@@ -65,4 +74,5 @@ Chạy `ae-scripts/dung_dem_nguoc.jsx` **sau** `dung_video_cho.jsx` (dùng lại
 - Thay hai khung giữ chỗ `THAY LOGO BO KH&CN`, `THAY LOGO BDX` bằng file logo thật.
 - Thêm nhạc ambient công nghệ loop 15 s.
 - STT 2: thêm tiếng tick mỗi nhịp và riser dồn tới giây 5.
+- STT 3: SFX hút năng lượng + boom đúng 8,72 s.
 - Render (chưa render): chốt với đơn vị LED codec, fps, xuất 1 file ghép hay 3 file riêng.
