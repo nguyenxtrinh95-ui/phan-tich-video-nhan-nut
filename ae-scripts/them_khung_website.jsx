@@ -5,7 +5,7 @@
 // File phải lưu UTF-8 CÓ BOM.
 (function () {
     var URL = "bdx.gov.vn";
-    var FILL = [0.02, 0.08, 0.24], STROKE = [0.45, 0.85, 1.0];
+    var FILL = [0.005, 0.03, 0.11], STROKE = [0.45, 0.85, 1.0];
     var proj = app.project;
     var logFile = new File(proj.file.parent.fsName + "/scripts/them_khung_website_log.txt");
     function log(s) { logFile.encoding = "UTF-8"; logFile.open("a"); logFile.writeln(s); logFile.close(); }
@@ -32,7 +32,7 @@
             if (O === T || !(O instanceof TextLayer) || !O.enabled || O.parent || /matte/i.test(O.name)) continue;
             if (O.outPoint <= tv || O.inPoint > tv) continue;
             var q = compRect(O);
-            if (q.b > me.t || q.r < me.l - padX || q.l > me.r + padX) continue;   // chỉ xét dòng nằm trên, giao theo chiều ngang
+            if ((q.t + q.b) / 2 >= (me.t + me.b) / 2 || q.r < me.l - padX || q.l > me.r + padX) continue;   // dòng có tâm nằm trên, giao theo chiều ngang
             need = Math.max(need, q.b + size * 0.35 - boxTop);
         }
         if (need > 0) {
@@ -53,12 +53,12 @@
         st.property("ADBE Vector Stroke Width").setValue(Math.max(3, size * 0.05));
         var fl = v.addProperty("ADBE Vector Graphic - Fill");
         fl.property("ADBE Vector Fill Color").setValue(FILL);
-        fl.property("ADBE Vector Fill Opacity").setValue(80);
+        fl.property("ADBE Vector Fill Opacity").setValue(90);
         try {
             var gl = B.property("ADBE Effect Parade").addProperty("ADBE Glo2");
-            gl.property("ADBE Glo2-0002").setValue(60);   // ngưỡng: chỉ viền sáng mới toả
+            gl.property("ADBE Glo2-0002").setValue(70);   // ngưỡng: chỉ viền sáng mới toả
             gl.property("ADBE Glo2-0003").setValue(size * 0.12);
-            gl.property("ADBE Glo2-0004").setValue(0.8);
+            gl.property("ADBE Glo2-0004").setValue(0.6);
         } catch (e) { log("  Glow lỗi: " + e.toString()); }
 
         B.inPoint = T.inPoint; B.outPoint = T.outPoint;
