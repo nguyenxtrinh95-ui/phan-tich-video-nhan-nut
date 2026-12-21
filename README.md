@@ -11,6 +11,10 @@ Phân tích và dựng visual LED cho nghi thức nhấn nút ra mắt: phân t�
 | `ae-scripts/dung_video_cho.jsx` | Script After Effects dựng VIDEO CHỜ (STT 1, loop 15 s, 30 fps) cho màn chính 3328×1536 và màn phụ 1200×1536 |
 | `ae-scripts/dung_dem_nguoc.jsx` | Script dựng STT 2 ĐẾM NGƯỢC (giây 0–5 của video chính 20 s) cho màn chính và màn phụ |
 | `ae-scripts/dung_hoi_tu.jsx` | Script dựng STT 3 BẤM NÚT – HỘI TỤ (giây 5–9 của video chính); tách màn phụ thành TRÁI / PHẢI |
+| `ae-scripts/dung_lan_toa.jsx` | Script dựng STT 4 LAN TỎA – KẾT NỐI (giây 9–14): bản đồ 34 tỉnh, thành có QĐ. Hoàng Sa, QĐ. Trường Sa, mạng lưới, icon màn phụ |
+| `ae-scripts/du_lieu_ban_do_vn.jsx` | Dữ liệu bản đồ đã chiếu sang tọa độ màn chính (sinh tự động, không sửa tay) |
+| `tools/tao_du_lieu_ban_do.py` | Sinh `du_lieu_ban_do_vn.jsx` từ `data/ban_do_34_tinh_bdx.json` |
+| `data/ban_do_34_tinh_bdx.json` | Ranh giới 34 tỉnh, thành trích từ bản đồ trên bdx.tkstandardtech.com |
 | `ae-scripts/chay_dung_video_cho.jsx` | Script bọc: chạy `dung_video_cho.jsx` qua `$.evalFile` và ghi `chay_log.txt` |
 | `ae-scripts/xuat_khung_kiem_tra.jsx` | Xuất ảnh PNG các khung hình kiểm tra vào thư mục `khung_kiem_tra` cạnh script |
 | `ae-scripts/dump_project.jsx` | Script chỉ đọc: ghi danh sách comp, layer, footage của project đang mở ra file text |
@@ -62,6 +66,16 @@ Chạy `ae-scripts/dung_hoi_tu.jsx` sau `dung_dem_nguoc.jsx`. Log ở `build_log
 - Mốc (timecode video chính): 5,00 bấm, 6 vòng lóe và phát sóng, 6 tia bắn vào tâm (giữa vòng 3 và 4) → 5,55 tia chạm, lõi sáng vành 6 điểm bừng lên, hạt năng lượng bị hút vào → vòng tắt dần, lõi xoay nhanh dần, tia sáng quanh lõi mạnh dần → **8,72 chớp trắng toàn màn** (đặt tiếng boom, cue pháo giấy / khói lạnh ở khung này) → 8,9–9,6 flash tắt dần, còn lõi sáng làm điểm xuất phát cho STT 4.
 - Màn phụ: 6 tia chụm dần về phía màn chính, hạt chạy vào, vệt sáng ở mép trong, chớp trắng cùng lúc.
 
+## Lan tỏa – kết nối (STT 4)
+
+Chép `dung_lan_toa.jsx` **và** `du_lieu_ban_do_vn.jsx` vào cùng thư mục, chạy `dung_lan_toa.jsx` sau `dung_hoi_tu.jsx`. Log ở `build_log_stt4.txt`.
+
+- Bản đồ theo bản đồ trên website BDX: ranh giới 34 đơn vị hành chính cấp tỉnh (QĐ. Hoàng Sa thuộc Đà Nẵng, QĐ. Trường Sa thuộc Khánh Hòa), cùng phép chiếu (kinh độ × cos 16°), màu mặt trên tím nhạt, mặt bên tím đậm, viền trắng, nhãn "QĐ. Hoàng Sa", "QĐ. Trường Sa". Bản đồ nằm trong y ≈ 37–816, trên vùng bị người che. Nhãn tỉnh Đắk Lắk đặt trùng tâm lõi sáng của STT 3.
+- Muốn đổi cỡ, vị trí, số điểm hoặc tốc độ lan: sửa hằng số đầu `tools/tao_du_lieu_ban_do.py`, chạy `python3 tools/tao_du_lieu_ban_do.py`, rồi chạy lại script AE.
+- Mốc (timecode video chính): 9,6 lõi sáng thu nhỏ thành tâm mạng, 3 đường dữ liệu mỗi bên chạy sang màn phụ (chạm mép 10,0) → mạng lưới lan theo cây từ lõi tới 34 tỉnh, tỉnh sáng lên khi đường tới (xong 11,7); QĐ. Trường Sa ~10,2, QĐ. Hoàng Sa ~10,3 → 163 điểm sáng doanh nghiệp, hộ kinh doanh bật lên, lưới phụ nối các tỉnh.
+- Màn phụ: đường dữ liệu vào từ mép trong ở đúng độ cao đường của màn chính, lan lên; icon văn phòng 10,8, cửa hàng 11,25, nhà máy 11,75.
+- Đoạn STT 4 trên màn chính để chế độ Normal (bản đồ có mặt tô; Add sẽ cháy trắng).
+
 ### Lưu ý khi viết script AE
 
 - Trong ExtendScript của AE, nối chuỗi với đối tượng lỗi (`"..." + e`) sinh ra lỗi mới và che mất lỗi gốc: luôn dùng `e.toString()`.
@@ -75,4 +89,5 @@ Chạy `ae-scripts/dung_hoi_tu.jsx` sau `dung_dem_nguoc.jsx`. Log ở `build_log
 - Thêm nhạc ambient công nghệ loop 15 s.
 - STT 2: thêm tiếng tick mỗi nhịp và riser dồn tới giây 5.
 - STT 3: SFX hút năng lượng + boom đúng 8,72 s.
+- STT 4: whoosh theo đường dữ liệu, nhạc cao trào.
 - Render (chưa render): chốt với đơn vị LED codec, fps, xuất 1 file ghép hay 3 file riêng.
