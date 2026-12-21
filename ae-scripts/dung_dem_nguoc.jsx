@@ -299,7 +299,7 @@
 
         if (BT.words) {
             // bản 5 nút: thay số 5→1 bằng 5 chữ, phía trên hàng vòng
-            addWordCountdown(c, [cx, 400], BT.words, FONT_WORD);
+            addWordCountdown(c, [cx, 280], BT.words, FONT_WORD);   // cụm chữ + thanh nằm giữa mép trên khung (0) và mép trên nút (590)
         } else {
             // ---- số đếm ở giữa lòng vòng cung, phía trên vòng 3 và 4 ----
             var NUM_Y = 200;
