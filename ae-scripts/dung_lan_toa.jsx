@@ -262,7 +262,7 @@
         // bản đồ
         var mapL = c.layers.add(mapComp);
         mapL.name = "ban do 34 tinh";
-        addGlow(mapL, 80, 14, 0.35);
+        // không glow bản đồ: mặt tím nhạt sẽ cháy trắng
 
         // lưới phụ nối các tỉnh với nhau
         var mesh = newShape(c, "luoi phu ket noi");
@@ -284,7 +284,7 @@
                 addDataLine(L, "duong", function (g) { addCurve(g, ED.a, ED.b, ED.o, ED.i); }, ED.t0, ED.t1, CYAN, 3);
             })(ED);
             L.blendingMode = BlendingMode.ADD;
-            addGlow(L, 20, 14, 1.6);
+            addGlow(L, 30, 10, 0.9);
         }
 
         // đường dữ liệu tràn sang hai màn phụ
@@ -311,10 +311,9 @@
             gtr(gd, "ADBE Vector Position").setValue(O.p);
             gtr(gd, "ADBE Vector Scale").expression = popScale(O.t0, 220);
             gtr(gd, "ADBE Vector Group Opacity").expression =
-                "var t0 = " + f3(O.t0) + "; time < t0 ? 0 : 70 + 30 * Math.sin((time - t0) * 6 + " + (d % 7) + ")";
+                "var t0 = " + f3(O.t0) + "; time < t0 ? 0 : 65 + 25 * Math.sin((time - t0) * 6 + " + (d % 7) + ")";
         }
-        dl.blendingMode = BlendingMode.ADD;
-        addGlow(dl, 30, 10, 1.8);
+        addGlow(dl, 40, 7, 0.8);
 
         // nút mạng: chấm + vòng, bật lên khi đường tới, phát sóng
         var nl = newShape(c, "nut mang luoi");
@@ -333,7 +332,7 @@
             gtr(gw, "ADBE Vector Group Opacity").expression = "var t0 = " + f3(N.t) + "; time < t0 ? 0 : linear(time, t0, t0 + 0.7, 90, 0)";
         }
         nl.blendingMode = BlendingMode.ADD;
-        addGlow(nl, 25, 14, 1.8);
+        addGlow(nl, 30, 10, 1.0);
 
         // nhãn quần đảo (như trên website)
         var lbl = [["hoang_sa", "QĐ. Hoàng Sa"], ["truong_sa", "QĐ. Trường Sa"]];
