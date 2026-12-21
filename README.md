@@ -9,6 +9,7 @@ Phân tích và dựng visual LED cho nghi thức nhấn nút ra mắt: phân t�
 | `docs/phan-tich-video-mau.md` | Phân tích video mẫu "Visual Led - Nhấn Nút Phát Động Ra Mắt Công Trình Thanh Niên" (timeline, âm thanh, nhận xét, cách trích khung hình bằng ffmpeg) |
 | `docs/phan-tich-kich-ban-6-nguoi.md` | Phân tích kịch bản "V2_Bấm nút 6 người": kiểm tra thông số màn, vấn đề cần sửa, điểm cần làm rõ |
 | `ae-scripts/dung_video_cho.jsx` | Script After Effects dựng VIDEO CHỜ (STT 1, loop 15 s, 30 fps) cho màn chính 3328×1536 và màn phụ 1200×1536 |
+| `ae-scripts/thay_logo_video_cho.jsx` | Thay khung giữ chỗ logo ở màn phụ video chờ bằng logo thật, sửa ngay trong project (không dựng lại STT 1) |
 | `ae-scripts/dung_dem_nguoc.jsx` | Script dựng STT 2 ĐẾM NGƯỢC (giây 0–5 của video chính 20 s) cho màn chính và màn phụ |
 | `ae-scripts/dung_hoi_tu.jsx` | Script dựng STT 3 BẤM NÚT – HỘI TỤ (giây 5–9 của video chính); tách màn phụ thành TRÁI / PHẢI |
 | `ae-scripts/dung_lan_toa.jsx` | Script dựng STT 4 LAN TỎA – KẾT NỐI (giây 9–14): bản đồ 34 tỉnh, thành có QĐ. Hoàng Sa, QĐ. Trường Sa, mạng lưới, icon màn phụ |
@@ -40,9 +41,11 @@ Script tạo thư mục `VIDEO CHO` trong project (chạy lại sẽ xóa thư m
   - Đường dữ liệu nối 6 vòng với vạch sáng chảy liên tục.
   - Tên lễ ở dải y 80–220, gạch chân chảy sáng, vệt sáng xanh lướt qua chữ mỗi 5 giây.
   - Nền: chùm đèn sân khấu lắc nhẹ, bokeh lơ lửng, hạt sáng trôi lên, dòng dữ liệu, vệt quét trên lưới sàn.
-- `VIDEO CHO - LED phu 1200x1536`: khung góc HUD nhấp nháy, khung giữ chỗ 2 logo, "LỄ RA MẮT", tên cổng và bdx.gov.vn (có vệt sáng lướt qua chữ), chùm đèn, bokeh và hạt sáng rơi.
+- `VIDEO CHO - LED phu 1200x1536`: khung góc HUD nhấp nháy, logo Bộ KH&CN (cao 220 px) và logo BDX (rộng 480 px) ở y 240, logo BDX có glow nhẹ và vệt sáng lướt mỗi 5 giây, "LỄ RA MẮT", tên cổng và bdx.gov.vn (có vệt sáng lướt qua chữ), chùm đèn, bokeh và hạt sáng rơi.
 - `XEM THU - ghep 3 man (khong xuat)`: ghép 3 màn cạnh nhau để xem thử.
 - `_precomp`: vòng công nghệ, hạt sáng và bokeh, dòng dữ liệu.
+
+Logo lấy từ thư mục chứa file .aep (`bdx-logo-white.png`, `Logo_Bộ_Khoa_học_và_Công_nghệ_năm_2025.png`). Với project đã dựng xong STT 2–5, chạy `thay_logo_video_cho.jsx` thay vì dựng lại cả video chờ: dựng lại sẽ tạo comp mới và các STT sau phải chạy lại. Log ở `thay_logo_log.txt`.
 
 Mọi chuyển động dùng biểu thức có chu kỳ chia hết 15 s, nên video lặp liền mạch. Layer tên `HUONG DAN - ...` là guide layer (vùng bị che 700 px, dải tên lễ, vị trí đứng 1–6) và không xuất khi render.
 
@@ -95,7 +98,6 @@ Chạy `ae-scripts/dung_reveal_logo.jsx` sau `dung_lan_toa.jsx`. Log ở `build_
 
 ### Còn phải làm
 
-- Video chờ (STT 1): thay hai khung giữ chỗ `THAY LOGO BO KH&CN`, `THAY LOGO BDX` bằng hai file logo đã có trong thư mục project.
 - Thêm nhạc ambient công nghệ loop 15 s.
 - STT 2: thêm tiếng tick mỗi nhịp và riser dồn tới giây 5.
 - STT 3: SFX hút năng lượng + boom đúng 8,72 s.
