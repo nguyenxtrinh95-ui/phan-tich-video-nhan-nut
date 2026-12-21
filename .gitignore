@@ -1,0 +1,20 @@
+# Công cụ cài tạm (ffmpeg-static, ffprobe-static)
+node_modules/
+package-lock.json
+
+# Kết quả chạy script, khung hình trích từ video
+*.log
+build_log.txt
+project_dump.txt
+sheet_*.jpg
+key_*.jpg
+
+# Project After Effects, file auto-save, media lớn
+*.aep
+Auto-Save/
+*.mp4
+*.mov
+
+# Bí mật
+.env
+.env.*
