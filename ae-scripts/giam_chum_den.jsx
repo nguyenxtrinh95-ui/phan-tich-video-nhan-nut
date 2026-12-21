@@ -15,7 +15,7 @@
             if (!(c instanceof CompItem)) continue;
             for (var j = 1; j <= c.numLayers; j++) {
                 var L = c.layer(j);
-                if (!/^chum den \d+$/i.test(L.name)) continue;
+                if (!/^(NEN - )?chum den \d+$/i.test(L.name)) continue;
                 var op = L.property("ADBE Transform Group").property("ADBE Opacity");
                 var ex = op.expressionEnabled ? op.expression : "";
                 if (ex.indexOf(MARK) >= 0) { skip++; continue; }
