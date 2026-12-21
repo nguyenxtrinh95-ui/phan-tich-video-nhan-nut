@@ -15,6 +15,8 @@
     var LOG = [];
     function log(s) { LOG.push(s); }
     var HERE = new File($.fileName).parent.fsName;
+    $.evalFile(new File(HERE + "/bo_tri_nut.jsx"));
+    var BT = BO_TRI_NUT;                        // chỉ dùng tên lõi sáng (5 hoặc 6 điểm)
     var LOG_FILE = new File(HERE + "/build_log_stt4.txt");
     function writeLog() {
         LOG_FILE.encoding = "UTF-8";
@@ -497,7 +499,7 @@
         var left = findItem(LEFT_NAME, "Composition");
         var right = findItem(RIGHT_NAME, "Composition");
         var root = findItem("VIDEO CHINH", "Folder");
-        var core3 = findItem("STT3 loi sang 6 diem", "Composition");
+        var core3 = findItem(BT.coreName, "Composition");
         if (!main || !root) throw new Error("Chưa có video chính: chạy dung_dem_nguoc.jsx trước");
         if (!left || !right || !core3) throw new Error("Chưa có STT 3: chạy dung_hoi_tu.jsx trước");
         var FONT = fontPS("Be Vietnam", "SemiBold", fontPS("Be Vietnam Pro", "SemiBold", "Arial-BoldMT"));
@@ -509,7 +511,7 @@
 
         // lõi riêng cho STT 4 (chạy lại STT 3 không làm mất layer này), kéo dài đủ thời lượng
         var core = core3.duplicate();
-        core.name = "STT4 loi sang 6 diem";
+        core.name = BT.core4Name;
         core.parentFolder = pre;
         core.duration = 10;
         for (var k = 1; k <= core.numLayers; k++) core.layer(k).outPoint = 10;

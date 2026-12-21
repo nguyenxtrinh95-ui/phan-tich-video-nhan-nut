@@ -14,6 +14,8 @@
     var LOG = [];
     function log(s) { LOG.push(s); }
     var LOG_FILE = new File(new File($.fileName).parent.fsName + "/build_log_stt3.txt");
+    $.evalFile(new File(new File($.fileName).parent.fsName + "/bo_tri_nut.jsx"));
+    var BT = BO_TRI_NUT;                        // bố cục vòng nút: 6 vòng (mặc định) hoặc 5 vòng (project "5nut")
     function writeLog() {
         LOG_FILE.encoding = "UTF-8";
         LOG_FILE.open("w"); LOG_FILE.write(LOG.join("\n")); LOG_FILE.close();
@@ -153,7 +155,7 @@
 
     // ================= PRECOMP: LÕI SÁNG VÀNH 6 ĐIỂM =================
     function makeCore(pre) {
-        var c = proj.items.addComp("STT3 loi sang 6 diem", 900, 900, 1, SEG, FPS);
+        var c = proj.items.addComp(BT.coreName, 900, 900, 1, SEG, FPS);
         c.parentFolder = pre;
         var ctr = [450, 450];
 
@@ -172,10 +174,10 @@
         tr(arcs, "ADBE Rotate Z").expression = "-time * 160";
         arcs.blendingMode = BlendingMode.ADD;
 
-        var rim = c.layers.addShape(); rim.name = "vanh 6 diem";
+        var rim = c.layers.addShape(); rim.name = "vanh " + BT.n + " diem";   // mỗi điểm là một người bấm
         var rg = addGroup(rim, "vanh"); addEllipse(rg, 600); addStroke(rg, CYAN, 8, 100, 0, 0);
-        for (var d = 0; d < 6; d++) {
-            var ang = d * Math.PI / 3 - Math.PI / 2;
+        for (var d = 0; d < BT.n; d++) {
+            var ang = d * 2 * Math.PI / BT.n - Math.PI / 2;
             var dg = addGroup(rim, "diem sang " + (d + 1));
             addEllipse(dg, 54, [Math.cos(ang) * 300, Math.sin(ang) * 300]);
             addFill(dg, WHITE, 100);
@@ -206,11 +208,7 @@
         var c = proj.items.addComp("STT3 hoi tu - LED chinh", MAIN_W, MAIN_H, 1, SEG, FPS);
         c.parentFolder = pre;
         var cx = MAIN_W / 2;
-        var dxs = [-1250, -750, -250, 250, 750, 1250];
-        var centers = [];
-        for (var r = 0; r < 6; r++) centers.push([cx + dxs[r], 580 - 80 * Math.pow(dxs[r] / 1250, 2)]);
-        var inT = [], outT = [];
-        for (var q = 0; q < 6; q++) { inT.push([-170, 0]); outT.push([170, 0]); }
+        var centers = BT.centers, inT = BT.inT, outT = BT.outT, NR = BT.n;
 
         // đường nối của STT 2 tắt nhanh lúc bấm
         var link = c.layers.addShape(); link.name = "duong noi cac vong (tat)";
@@ -222,15 +220,15 @@
         addGlow(link, 30, 16, 1.2);
 
         // 6 vòng: tiếp tốc độ cuối STT 2 (4x), lóe lúc bấm rồi tắt dần khi năng lượng rút vào lõi
-        for (var r2 = 0; r2 < 6; r2++) {
+        for (var r2 = 0; r2 < NR; r2++) {
             var R = c.layers.add(ring);
             R.name = "vong " + (r2 + 1);
             tr(R, "ADBE Position").setValue(centers[r2]);
             tr(R, "ADBE Rotate Z").setValue(r2 * 23);
             R.timeRemapEnabled = true;
             R.property("ADBE Time Remapping").expression = "(12.5 + 4 * time + 1.2 * time * time) % 15";
-            tr(R, "ADBE Scale").expression =
-                "var s = 106 + 12 * Math.exp(-6 * time) - (time > 0.6 ? linear(time, 0.6, 1.4, 0, 12) : 0); [s, s]";
+            tr(R, "ADBE Scale").expression = BT.scaleExpr(
+                "var s = 106 + 12 * Math.exp(-6 * time) - (time > 0.6 ? linear(time, 0.6, 1.4, 0, 12) : 0); [s, s]");
             tr(R, "ADBE Opacity").expression =
                 "time < 0.6 ? 100 : (time < 1.4 ? linear(time, 0.6, 1.4, 100, 40) : (time < 3.6 ? linear(time, 1.4, 3.6, 40, 25) : linear(time, 3.6, " + FLASH + ", 25, 0)))";
             R.blendingMode = BlendingMode.ADD;
@@ -240,7 +238,7 @@
             var W = c.layers.addShape(); W.name = "song luc bam " + (r2 + 1);
             var wg = addGroup(W, "song"); addEllipse(wg, 400); addStroke(wg, WHITE, 10, 100, 0, 0);
             tr(W, "ADBE Position").setValue(centers[r2]);
-            tr(W, "ADBE Scale").expression = "var s = ease(time, 0, 0.7, 100, 190); [s, s]";
+            tr(W, "ADBE Scale").expression = BT.scaleExpr("var s = ease(time, 0, 0.7, 100, 190); [s, s]");
             tr(W, "ADBE Opacity").expression = "linear(time, 0, 0.7, 100, 0)";
             W.blendingMode = BlendingMode.ADD;
             addGlow(W, 20, 24, 1.5);
@@ -248,7 +246,7 @@
 
         // 6 tia: từ tâm mỗi vòng cong nhẹ lên rồi vào lõi; sau khi chạm đích còn dòng năng lượng chảy vào
         var bt = beamTrim(0.05, 0.5);
-        for (var b = 0; b < 6; b++) {
+        for (var b = 0; b < NR; b++) {
             var P = centers[b], dx = CORE[0] - P[0], dy = CORE[1] - P[1], ad = Math.abs(dx);
             var verts = [P, CORE], iT = [[0, 0], [-dx * 0.3, -0.12 * ad]], oT = [[dx * 0.4, dy * 0.4 - 0.25 * ad], [0, 0]];
             var B = c.layers.addShape(); B.name = "tia nang luong " + (b + 1);
@@ -262,7 +260,7 @@
             B.blendingMode = BlendingMode.ADD;
             addGlow(B, 15, 30, 2.0);
         }
-        for (var b2 = 0; b2 < 6; b2++) flowDash(c.layer("tia nang luong " + (b2 + 1)), "dong chay", "-(time * 260 + 60 * time * time)");
+        for (var b2 = 0; b2 < NR; b2++) flowDash(c.layer("tia nang luong " + (b2 + 1)), "dong chay", "-(time * 260 + 60 * time * time)");
 
         // hạt năng lượng bị hút vào lõi
         for (var p = 0; p < 70; p++) {
@@ -297,7 +295,7 @@
 
         // lõi sáng vành 6 điểm: bừng lên khi tia chạm, xoay nhanh dần, sau flash chậm lại
         var C = c.layers.add(coreComp);
-        C.name = "loi sang vanh 6 diem";
+        C.name = "loi sang vanh " + BT.n + " diem";
         tr(C, "ADBE Position").setValue(CORE);
         tr(C, "ADBE Scale").expression = [
             "var s;",
@@ -342,8 +340,8 @@
 
         // 6 tia ngang từ mép ngoài vào mép trong, chụm dần về phía màn chính
         var bt = beamTrim(0.05, 0.42);
-        for (var i = 0; i < 6; i++) {
-            var y0 = 300 + i * 140, y1 = yAim + (y0 - yAim) * 0.25;
+        for (var i = 0; i < BT.n; i++) {
+            var y0 = 300 + i * 700 / (BT.n - 1), y1 = yAim + (y0 - yAim) * 0.25;
             var verts = [[-20, y0], [SIDE_W + 20, y1]];
             var B = c.layers.addShape(); B.name = "tia sang " + (i + 1);
             tr(B, "ADBE Position").setValue([0, 0]); tr(B, "ADBE Anchor Point").setValue([0, 0]);

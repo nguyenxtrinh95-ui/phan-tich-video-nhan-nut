@@ -7,6 +7,8 @@
     var LOG = [];
     function log(s) { LOG.push(s); }
     var LOG_FILE = new File(new File($.fileName).parent.fsName + "/build_log.txt");
+    $.evalFile(new File(new File($.fileName).parent.fsName + "/bo_tri_nut.jsx"));
+    var BT = BO_TRI_NUT;                  // bố cục vòng nút: 6 vòng (mặc định) hoặc 5 vòng (project "5nut")
     function writeLog() {
         LOG_FILE.encoding = "UTF-8";
         LOG_FILE.open("w"); LOG_FILE.write(LOG.join("\n")); LOG_FILE.close();
@@ -445,13 +447,13 @@
 
         // vị trí 6 vòng: Ø400, cách 100, vòng cung võng (2 vòng ngoài cao hơn 2 vòng giữa 80 px)
         var cx = MAIN_W / 2;
-        var dxs = [-1250, -750, -250, 250, 750, 1250];
-        var centers = [];
-        for (var r = 0; r < 6; r++) centers.push([cx + dxs[r], 580 - 80 * Math.pow(dxs[r] / 1250, 2)]);
+        // (bố cục lấy từ bo_tri_nut.jsx: 6 vòng như trên, hoặc 5 vòng Ø320 thẳng hàng cho project "5nut")
+        var dxs = BT.dxs, centers = BT.centers, NR = BT.n;
+        log("Bố cục: " + BT.mode);
 
         // đường dữ liệu nối 6 vòng + sao chổi chạy trước sóng sáng
         var inT = [], outT = [];
-        for (var c = 0; c < 6; c++) { inT.push([-170, 0]); outT.push([170, 0]); }
+        for (var c = 0; c < NR; c++) { inT.push([-170, 0]); outT.push([170, 0]); }
         var link = main.layers.addShape(); link.name = "duong noi cac vong";
         tr(link, "ADBE Position").setValue([0, 0]); tr(link, "ADBE Anchor Point").setValue([0, 0]);
         var lg1 = addGroup(link, "nen duong"); addPath(lg1, centers, inT, outT, false); addStroke(lg1, VIOLET, 3, 55, 0, 0);
@@ -474,12 +476,12 @@
         addGlow(comet, 10, 30, 2.5);
 
         // 6 vòng: lệch góc xoay, lóe sáng theo sóng, kèm vòng sóng lan tỏa
-        for (var r2 = 0; r2 < 6; r2++) {
+        for (var r2 = 0; r2 < NR; r2++) {
             var R = main.layers.add(ring);
             R.name = "vong " + (r2 + 1);
             tr(R, "ADBE Position").setValue(centers[r2]);
             tr(R, "ADBE Rotate Z").setValue(r2 * 23);
-            tr(R, "ADBE Scale").expression = chaseExpr(r2, "var s = 100 + 6 * b; [s, s]");
+            tr(R, "ADBE Scale").expression = BT.scaleExpr(chaseExpr(r2, "var s = 100 + 6 * b; [s, s]"));
             R.blendingMode = BlendingMode.ADD;
             var gl = addGlow(R, 65, 18, 0.5);
             if (gl) gl.property("ADBE Glo2-0004").expression = chaseExpr(r2, "0.45 + 1.3 * b");
@@ -489,11 +491,11 @@
             tr(W2, "ADBE Position").setValue(centers[r2]);
             var waveT = "var P = " + CHASE + ", D = 0.2, r = " + r2 + ", T = 1.4;\n" +
                 "var t = ((time - 0.3 - r * D) % P + P) % P; var u = t < T ? t / T : 1;\n";
-            tr(W2, "ADBE Scale").expression = waveT + "var s = 100 + 55 * u; [s, s]";
+            tr(W2, "ADBE Scale").expression = BT.scaleExpr(waveT + "var s = 100 + 55 * u; [s, s]");
             tr(W2, "ADBE Opacity").expression = waveT + "t < T ? 85 * (1 - u) : 0";
             W2.blendingMode = BlendingMode.ADD;
             addGlow(W2, 20, 20, 1.5);
-            log("vong " + (r2 + 1) + ": tâm (" + centers[r2][0] + ", " + centers[r2][1].toFixed(1) + "), mép trên " + (centers[r2][1] - 200).toFixed(0) + ", mép dưới " + (centers[r2][1] + 200).toFixed(0));
+            log("vong " + (r2 + 1) + ": tâm (" + centers[r2][0] + ", " + centers[r2][1].toFixed(1) + "), mép trên " + (centers[r2][1] - BT.ringR).toFixed(0) + ", mép dưới " + (centers[r2][1] + BT.ringR).toFixed(0));
         }
 
         // tên lễ, dải y 80–220, có gạch chân chảy sáng và vệt sáng lướt qua chữ
@@ -520,8 +522,10 @@
         var gsg = addGroup(gs, "dai"); addRect(gsg, MAIN_W - 40, 140, 0); addStroke(gsg, [1, 1, 0], 3, 70, 20, 14);
         tr(gs, "ADBE Position").setValue([cx, 150]);
         gs.guideLayer = true;
-        for (var v = 0; v < 6; v++) {
-            var gt = addText(main, "HUONG DAN - vi tri " + (v + 1), "VỊ TRÍ " + (v + 1) + ((v === 2 || v === 3) ? "\r(lãnh đạo cao nhất)" : ""),
+        for (var v = 0; v < NR; v++) {
+            var isLead = false;
+            for (var li = 0; li < BT.leaders.length; li++) if (BT.leaders[li] === v) isLead = true;
+            var gt = addText(main, "HUONG DAN - vi tri " + (v + 1), "VỊ TRÍ " + (v + 1) + (isLead ? "\r(lãnh đạo cao nhất)" : ""),
                 FONT_SUB, 52, [1, 0.85, 0.2], [cx + dxs[v], 1000], 0, 460);
             gt.guideLayer = true;
         }

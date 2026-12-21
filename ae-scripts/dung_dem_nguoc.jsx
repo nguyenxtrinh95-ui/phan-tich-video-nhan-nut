@@ -9,6 +9,8 @@
     var LOG = [];
     function log(s) { LOG.push(s); }
     var LOG_FILE = new File(new File($.fileName).parent.fsName + "/build_log_stt2.txt");
+    $.evalFile(new File(new File($.fileName).parent.fsName + "/bo_tri_nut.jsx"));
+    var BT = BO_TRI_NUT;                        // bố cục vòng nút: 6 vòng (mặc định) hoặc 5 vòng (project "5nut")
     function writeLog() {
         LOG_FILE.encoding = "UTF-8";
         LOG_FILE.open("w"); LOG_FILE.write(LOG.join("\n")); LOG_FILE.close();
@@ -238,15 +240,11 @@
     }
 
     // ================= PRECOMP STT 2 MÀN CHÍNH =================
-    function buildMainSeg(pre, ring, FONT_NUM) {
+    function buildMainSeg(pre, ring, FONT_NUM, FONT_WORD) {
         var c = proj.items.addComp("STT2 dem nguoc - LED chinh", MAIN_W, MAIN_H, 1, SEG, FPS);
         c.parentFolder = pre;
         var cx = MAIN_W / 2;
-        var dxs = [-1250, -750, -250, 250, 750, 1250];
-        var centers = [];
-        for (var r = 0; r < 6; r++) centers.push([cx + dxs[r], 580 - 80 * Math.pow(dxs[r] / 1250, 2)]);
-        var inT = [], outT = [];
-        for (var q = 0; q < 6; q++) { inT.push([-170, 0]); outT.push([170, 0]); }
+        var centers = BT.centers, inT = BT.inT, outT = BT.outT, NR = BT.n;
 
         // đường nối 6 vòng: vạch chạy nhanh dần
         var link = c.layers.addShape(); link.name = "duong noi cac vong";
@@ -271,7 +269,11 @@
         addGlow(comet, 10, 30, 2.5);
 
         // 6 vòng: xoay nhanh dần (time remap), sáng mạnh dần, lóe và phát sóng mỗi nhịp
-        for (var r2 = 0; r2 < 6; r2++) {
+        // bản 5 nút: chữ thứ r hiện thì vòng r (trái sang phải) bừng sáng và giữ sáng
+        function litTerm(r, a, b) {
+            return BT.words ? " + (time >= " + r + " ? " + a + " + " + b + " * Math.exp(-4 * (time - " + r + ")) : 0)" : "";
+        }
+        for (var r2 = 0; r2 < NR; r2++) {
             var R = c.layers.add(ring);
             R.name = "vong " + (r2 + 1);
             tr(R, "ADBE Position").setValue(centers[r2]);
@@ -279,25 +281,80 @@
             R.timeRemapEnabled = true;
             // tốc độ 1x lúc đầu, tăng tuyến tính lên 4x ở giây 5
             R.property("ADBE Time Remapping").expression = "(time + 0.3 * time * time) % 15";
-            tr(R, "ADBE Scale").expression = KICK + "var s = 100 + 1.2 * time + 5 * kick; [s, s]";
+            tr(R, "ADBE Scale").expression = BT.scaleExpr(KICK + "var s = 100 + 1.2 * time + 5 * kick" + litTerm(r2, 3, 8) + "; [s, s]");
             R.blendingMode = BlendingMode.ADD;
             var gl = addGlow(R, 65, 18, 0.5);
-            if (gl) gl.property("ADBE Glo2-0004").expression = KICK + "0.45 + 0.22 * time + 0.9 * kick";
+            if (gl) gl.property("ADBE Glo2-0004").expression = KICK + "0.45 + 0.22 * time + 0.9 * kick" + litTerm(r2, 0.5, 1.6);
 
             var W2 = c.layers.addShape(); W2.name = "song moi nhip " + (r2 + 1);
             var wg = addGroup(W2, "song"); addEllipse(wg, 400); addStroke(wg, ICE, 6, 100, 0, 0);
             tr(W2, "ADBE Position").setValue(centers[r2]);
-            tr(W2, "ADBE Scale").expression = "var f = time % 1, u = Math.min(f / 0.8, 1); var s = 100 + 50 * u; [s, s]";
+            tr(W2, "ADBE Scale").expression = BT.scaleExpr("var f = time % 1, u = Math.min(f / 0.8, 1); var s = 100 + 50 * u; [s, s]");
             tr(W2, "ADBE Opacity").expression = "var f = time % 1, u = Math.min(f / 0.8, 1); 80 * (1 - u)";
             W2.blendingMode = BlendingMode.ADD;
             addGlow(W2, 20, 20, 1.5);
         }
 
-        // ---- số đếm ở giữa lòng vòng cung, phía trên vòng 3 và 4 ----
-        var NUM_Y = 200;
-        var NUM_SIZE = 330;
-        addCountdown(c, [cx, NUM_Y], NUM_SIZE, 300, FONT_NUM, 1.0, 0.08, 1.4);
+        if (BT.words) {
+            // bản 5 nút: thay số 5→1 bằng 5 chữ, phía trên hàng vòng
+            addWordCountdown(c, [cx, 370], BT.words, FONT_WORD);
+        } else {
+            // ---- số đếm ở giữa lòng vòng cung, phía trên vòng 3 và 4 ----
+            var NUM_Y = 200;
+            var NUM_SIZE = 330;
+            addCountdown(c, [cx, NUM_Y], NUM_SIZE, 300, FONT_NUM, 1.0, 0.08, 1.4);
+        }
         return c;
+    }
+
+    // đếm bằng chữ (bản 5 nút): mỗi giây một chữ, thanh tiến trình ngang thu dần về giữa
+    function addWordCountdown(c, center, words, FONT_W) {
+        var BAR = 1500, by = center[1] + 140, SIZE = 190;
+        var base = c.layers.addShape(); base.name = "thanh dem nen";
+        var bg1 = addGroup(base, "nen"); addPath(bg1, [[-BAR / 2, 0], [BAR / 2, 0]], null, null, false); addStroke(bg1, VIOLET, 6, 70, 0, 0);
+        for (var sd = -1; sd <= 1; sd += 2) {
+            var hk = addGroup(base, "ngoac " + (sd < 0 ? "trai" : "phai"));
+            var x0 = sd * (BAR / 2 + 40);
+            addPath(hk, [[x0 - sd * 30, -150], [x0, -150], [x0, 0], [x0 - sd * 30, 0]], null, null, false);
+            addStroke(hk, ICE, 5, 80, 0, 0);
+        }
+        tr(base, "ADBE Position").setValue([center[0], by]);
+        tr(base, "ADBE Opacity").expression = "linear(time, 0, 0.4, 0, 100)";
+        base.blendingMode = BlendingMode.ADD;
+        addGlow(base, 30, 14, 1.0);
+
+        var prog = c.layers.addShape(); prog.name = "thanh dem";
+        var pg = addGroup(prog, "thanh"); addPath(pg, [[-BAR / 2, 0], [BAR / 2, 0]], null, null, false); addStroke(pg, CYAN, 9, 100, 0, 0);
+        var t = addTrim(pg, 0, 100);
+        t.property("ADBE Vector Trim Start").expression = "50 * (time % 1)";
+        t.property("ADBE Vector Trim End").expression = "100 - 50 * (time % 1)";
+        tr(prog, "ADBE Position").setValue([center[0], by]);
+        tr(prog, "ADBE Opacity").expression = "linear(time, 0, 0.4, 0, 100)";
+        prog.blendingMode = BlendingMode.ADD;
+        addGlow(prog, 20, 24, 1.6);
+
+        for (var i = 0; i < words.length; i++) {
+            var T = addText(c, "chu " + (i + 1), words[i], FONT_W, SIZE, WHITE, center, 40, CYAN, 4);
+            T.inPoint = i; T.outPoint = i + 1;
+            var tl = "var t = time - inPoint;\n";
+            tr(T, "ADBE Scale").expression = tl +
+                "var s = t < 0.28 ? ease(t, 0, 0.28, 135, 100) : (t > 0.72 ? linear(t, 0.72, 1, 100, 108) : 100); [s, s]";
+            tr(T, "ADBE Opacity").expression = tl +
+                "t < 0.12 ? linear(t, 0, 0.12, 0, 100) : (t > 0.72 ? linear(t, 0.72, 0.98, 100, 0) : 100)";
+            var bl = addBlur(T, 0);
+            if (bl) bl.property("ADBE Gaussian Blur 2-0001").expression = tl + "t > 0.72 ? linear(t, 0.72, 1, 0, 14) : 0";
+            addGlow(T, 45, 16, 1.3, CYAN, VIOLET);
+            var w = T.sourceRectAtTime(i + 0.5, false).width;
+            for (var k = -1; k <= 1; k++) {
+                var B = c.layers.add(findItem("STT2 hat vo", "Composition"));
+                B.name = "hat vo chu " + (i + 1) + "." + (k + 2);
+                B.startTime = i + 0.7;
+                tr(B, "ADBE Position").setValue([center[0] + k * w * 0.33, center[1]]);
+                B.blendingMode = BlendingMode.ADD;
+                addGlow(B, 30, 12, 1.5);
+            }
+            log("Chữ " + (i + 1) + ": " + words[i] + " rộng " + Math.round(w) + " px");
+        }
     }
 
     // vòng đếm giờ + số 5→1 + hạt vỡ; dùng cho cả màn chính và màn phụ
@@ -381,7 +438,9 @@
         pre.parentFolder = root;
 
         makeBurst(pre, "STT2 hat vo", 600, 44, 120, 320).name = "STT2 hat vo";
-        var segMain = buildMainSeg(pre, ring, FONT_NUM);
+        var FONT_WORD = fontPS("Be Vietnam", "ExtraBold", fontPS("Be Vietnam Pro", "ExtraBold", "Arial-BoldMT"));
+        log("Bố cục: " + BT.mode);
+        var segMain = buildMainSeg(pre, ring, FONT_NUM, FONT_WORD);
         var segSide = buildSideSeg(pre, FONT_NUM);
 
         // ---------- comp video chính (tạo nếu chưa có, kèm lớp nền chạy suốt 20 s) ----------
