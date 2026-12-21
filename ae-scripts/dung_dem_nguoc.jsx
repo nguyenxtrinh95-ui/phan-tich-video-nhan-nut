@@ -309,8 +309,27 @@
         return c;
     }
 
-    // đếm bằng chữ (bản 5 nút): mỗi giây một chữ hiện ra theo vệt CC Light Sweep lướt từ trái sang phải,
+    // đếm bằng chữ (bản 5 nút): mỗi giây một chữ hiện ra từ trái sang phải, ánh kim quét theo mép hiện (như chữ màn phụ STT 5),
     // thanh tiến trình ngang thu dần về giữa (không còn ngoặc hai bên)
+    // ánh kim quét (giống dung_reveal_logo.jsx): dải trắng lõi vàng nghiêng 20°, chỉ hiện trong chữ (track matte bản sao)
+    function addMetalShine(c, target, x0, y, travel, h, dur) {
+        var M = target.duplicate();
+        M.name = target.name + " (matte anh kim)";
+        var B = c.layers.addShape(); B.name = target.name + " - anh kim quet";
+        var g1 = addGroup(B, "vien trang"); addRect(g1, 150, h * 2.2); addFill(g1, WHITE, 70);
+        var g2 = addGroup(B, "loi vang"); addRect(g2, 60, h * 2.2); addFill(g2, [1.0, 0.86, 0.55], 100);
+        tr(B, "ADBE Rotate Z").setValue(20);
+        addBlur(B, 18);
+        B.inPoint = target.inPoint; B.outPoint = target.outPoint;
+        B.moveBefore(M);
+        tr(B, "ADBE Position").expression =
+            "var u = (time - inPoint) / " + dur + ";\n" +
+            "[u < 0 || u > 1.4 ? -9999 : " + x0 + " + u * " + travel + " - 40, " + y + "]";
+        B.setTrackMatte(M, TrackMatteType.ALPHA);
+        M.enabled = false;
+        return B;
+    }
+
     function addWordCountdown(c, center, words, FONT_W) {
         var BAR = 1500, by = center[1] + 125, SIZE = 180;   // thanh ở y 525, trên mép vòng (~590)
         var SW = 0.45;                                      // thời gian vệt sáng lướt hết chữ
@@ -332,7 +351,7 @@
         addGlow(prog, 20, 24, 1.6);
 
         for (var i = 0; i < words.length; i++) {
-            var T = addText(c, "chu " + (i + 1), words[i], FONT_W, SIZE, [0.72, 0.9, 1], center, 40, CYAN, 4);   // nền chữ xanh băng để vệt sáng trắng nổi lên
+            var T = addText(c, "chu " + (i + 1), words[i], FONT_W, SIZE, WHITE, center, 40, CYAN, 4);
             T.inPoint = i; T.outPoint = i + 1;
             var tl = "var t = time - inPoint;\n";
             tr(T, "ADBE Scale").expression = tl +
@@ -340,19 +359,7 @@
             tr(T, "ADBE Opacity").expression = tl +
                 "t > 0.72 ? linear(t, 0.72, 0.98, 100, 0) : 100";
             var rr = T.sourceRectAtTime(i + 0.5, false), w = rr.width;
-            // CC Light Sweep: vệt sáng lướt từ trái sang phải, chữ hiện ra theo vệt sáng (Linear Wipe cùng nhịp)
-            try {
-                var ls = T.property("ADBE Effect Parade").addProperty("CC Light Sweep");
-                var cy = rr.top + rr.height / 2;
-                // lớp chữ: hiệu ứng tính theo toạ độ comp -> đổi bằng toComp
-                ls.property(1).expression = tl + "var u = linear(t, 0, " + (SW * 1.4) + ", -0.1, 1.3);\ntoComp([" + rr.left + " + u * " + w + ", " + cy + "])";
-                ls.property(2).setValue(-25);          // hướng nghiêng của vệt
-                ls.property(4).setValue(140);          // độ rộng vệt
-                ls.property(5).expression = tl + "t < " + (SW * 1.4) + " ? 160 : linear(t, " + (SW * 1.4) + ", " + (SW * 1.4 + 0.1) + ", 160, 0)";   // cường độ vệt
-                ls.property(6).setValue(150);          // sáng viền chữ
-                ls.property(7).setValue(2);
-                ls.property(8).setValue([0.85, 0.97, 1]);
-            } catch (e) { log("CC Light Sweep lỗi: " + e.toString()); }
+            // chữ hiện từ trái sang phải (Linear Wipe), ánh kim quét theo mép hiện như chữ màn phụ STT 5
             try {
                 var wp = T.property("ADBE Effect Parade").addProperty("ADBE Linear Wipe");
                 wp.property(1).expression = tl + "var x = toComp([" + rr.left + " - 60 + linear(t, 0, " + SW + ", 0, 1) * " + (w + 120) + ", 0])[0];\nclamp(100 * (1 - x / thisComp.width), 0, 100)";
@@ -362,6 +369,7 @@
             var bl = addBlur(T, 0);
             if (bl) bl.property("ADBE Gaussian Blur 2-0001").expression = tl + "t > 0.72 ? linear(t, 0.72, 1, 0, 14) : 0";
             addGlow(T, 45, 16, 1.3, CYAN, VIOLET);
+            addMetalShine(c, T, center[0] + rr.left - 60, center[1] + rr.top + rr.height / 2, w + 120, rr.height, SW);
             for (var k = -1; k <= 1; k++) {
                 var B = c.layers.add(findItem("STT2 hat vo", "Composition"));
                 B.name = "hat vo chu " + (i + 1) + "." + (k + 2);
