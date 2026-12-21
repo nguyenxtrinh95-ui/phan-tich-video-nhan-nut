@@ -11,6 +11,7 @@ Phân tích và dựng visual LED cho nghi thức nhấn nút ra mắt: phân t�
 | `ae-scripts/dung_video_cho.jsx` | Script After Effects dựng VIDEO CHỜ (STT 1, loop 15 s, 30 fps) cho màn chính 3328×1536 và màn phụ 1200×1536 |
 | `ae-scripts/thay_logo_video_cho.jsx` | Thay khung giữ chỗ logo ở màn phụ video chờ bằng logo thật, sửa ngay trong project (không dựng lại STT 1) |
 | `ae-scripts/them_logo_da_nang.jsx` | Chèn logo Đà Nẵng (`Logo Da Nang.png`) vào giữa logo Bộ KH&CN và BDX ở mọi comp có cặp logo này (màn phụ STT 1 và STT 5), sửa ngay trong project. Chạy lại sau mỗi lần dựng lại STT 1 hoặc STT 5 |
+| `ae-scripts/doi_nen_xanh.jsx` | Bản `bamnut 5nut bg xanh.aep`: thay 2 ảnh nền bằng video trong `Bg ver2` (lặp đủ 20 s), đổi mọi màu tím/hồng trong các comp đã dựng sang xanh công nghệ (giữ độ sáng), bỏ nét đứt nối các nút ở STT 2. Sửa ngay trong project |
 | `ae-scripts/bo_tri_nut.jsx` | Bố cục vòng nút dùng chung (6 nút hoặc 5 nút theo tên project) |
 | `ae-scripts/dung_lai_toan_bo.jsx` | Dựng lại toàn bộ STT 1→5 trong project đang mở |
 | `ae-scripts/dung_dem_nguoc.jsx` | Script dựng STT 2 ĐẾM NGƯỢC (giây 0–5 của video chính 20 s) cho màn chính và màn phụ |
