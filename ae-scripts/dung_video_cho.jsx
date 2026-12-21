@@ -65,7 +65,6 @@
         p.property("ADBE Vector Shape").setValue(s);
         return p;
     }
-    // Lưu ý: stroke có dash phải là thao tác CUỐI trên nhóm g (sau đó tham chiếu g mất hiệu lực).
     function addStroke(g, color, width, opacity, dash, gap) {
         var s = vecs(g).addProperty("ADBE Vector Graphic - Stroke");
         s.property("ADBE Vector Stroke Color").setValue(color);
@@ -79,14 +78,18 @@
         }
         return s;
     }
-    // Cho nét đứt chạy. Thêm dash làm mất hiệu lực các tham chiếu tới nhóm/nét vẽ,
-    // nên lấy lại từ layer theo tên nhóm. Lỗi thì ghi log và bỏ qua hiệu ứng này.
+    // Cho nét đứt chạy. Khi thêm dash bằng script, Offset vẫn bị ẩn cho tới khi được
+    // addProperty tường minh. Lỗi thì ghi log và bỏ qua hiệu ứng này.
     function flowDash(layer, groupName, expr) {
         try {
-            layer.property("ADBE Root Vectors Group").property(groupName)
+            var ds = layer.property("ADBE Root Vectors Group").property(groupName)
                 .property("ADBE Vectors Group").property("ADBE Vector Graphic - Stroke")
-                .property("ADBE Vector Stroke Dashes").property("ADBE Vector Stroke Offset").expression = expr;
-        } catch (e) { log("Không cho nét đứt chạy được trên " + layer.name + "/" + groupName + ": " + e); }
+                .property("ADBE Vector Stroke Dashes");
+            var off = ds.canAddProperty("ADBE Vector Stroke Offset")
+                ? ds.addProperty("ADBE Vector Stroke Offset")
+                : ds.property("ADBE Vector Stroke Offset");
+            off.expression = expr;
+        } catch (e) { log("Không cho nét đứt chạy được trên " + layer.name + "/" + groupName + ": " + e.toString()); }
     }
     function addFill(g, color, opacity) {
         var f = vecs(g).addProperty("ADBE Vector Graphic - Fill");
@@ -107,7 +110,7 @@
             fx.property("ADBE Glo2-0003").setValue(radius);    // Glow Radius
             fx.property("ADBE Glo2-0004").setValue(intensity); // Glow Intensity
             return fx;
-        } catch (e) { log("Glow lỗi trên " + layer.name + ": " + e); }
+        } catch (e) { log("Glow lỗi trên " + layer.name + ": " + e.toString()); }
         return null;
     }
     function addBlur(layer, amount) {
@@ -115,7 +118,7 @@
             var fx = layer.property("ADBE Effect Parade").addProperty("ADBE Gaussian Blur 2");
             fx.property("ADBE Gaussian Blur 2-0001").setValue(amount);
             fx.property("ADBE Gaussian Blur 2-0003").setValue(1); // Repeat Edge Pixels
-        } catch (e) { log("Blur lỗi trên " + layer.name + ": " + e); }
+        } catch (e) { log("Blur lỗi trên " + layer.name + ": " + e.toString()); }
     }
     function addText(comp, name, text, font, size, color, pos, tracking, maxW, leading) {
         var L = comp.layers.addText(text);
@@ -176,7 +179,7 @@
             S.setTrackMatte(matte, TrackMatteType.ALPHA);
             matte.enabled = false;
         } catch (e) {
-            log("setTrackMatte lỗi (" + e + "), bỏ vệt sáng trên " + textLayer.name);
+            log("setTrackMatte lỗi (" + e.toString() + "), bỏ vệt sáng trên " + textLayer.name);
             S.remove(); matte.remove();
         }
     }
@@ -502,7 +505,7 @@
         function logoBox(name, label, x) {
             var B = side.layers.addShape(); B.name = name;
             var bg_ = addGroup(B, "khung"); addRect(bg_, 300, 180, 16);
-            addFill(bg_, WHITE, 6); addStroke(bg_, WHITE, 3, 70, 14, 10); // nét đứt thêm sau cùng
+            addFill(bg_, WHITE, 6); addStroke(bg_, WHITE, 3, 70, 14, 10);
             tr(B, "ADBE Position").setValue([x, 210]);
             var T = addText(side, name + " - chu", label, FONT_SUB, 34, WHITE, [x, 210], 0, 270);
             T.parent = B;
