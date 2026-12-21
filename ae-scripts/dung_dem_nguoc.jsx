@@ -344,10 +344,10 @@
             try {
                 var ls = T.property("ADBE Effect Parade").addProperty("CC Light Sweep");
                 var cy = rr.top + rr.height / 2;
-                ls.property(1).expression = tl + "var u = linear(t, 0, " + (SW * 1.3) + ", 0, 1.3);\n[" + rr.left + " + u * " + w + ", " + cy + "]";
+                ls.property(1).expression = tl + "var u = linear(t, 0, " + (SW * 1.4) + ", 0, 1.4);\n[" + rr.left + " + u * " + w + " - 70, " + cy + "]";   // đi sau mép hiện chữ 70 px
                 ls.property(2).setValue(-25);          // hướng nghiêng của vệt
-                ls.property(4).setValue(70);           // độ rộng vệt
-                ls.property(5).expression = tl + "t < " + (SW * 1.3) + " ? 100 : 0";   // cường độ vệt
+                ls.property(4).setValue(110);          // độ rộng vệt
+                ls.property(5).expression = tl + "t < " + (SW * 1.4) + " ? 160 : linear(t, " + (SW * 1.4) + ", " + (SW * 1.4 + 0.1) + ", 160, 0)";   // cường độ vệt
                 ls.property(6).setValue(150);          // sáng viền chữ
                 ls.property(7).setValue(2);
                 ls.property(8).setValue([0.85, 0.97, 1]);
