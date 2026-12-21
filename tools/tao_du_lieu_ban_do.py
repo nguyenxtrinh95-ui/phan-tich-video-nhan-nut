@@ -200,7 +200,7 @@ for pi, p in enumerate(provinces):
         if any(inside(pt, r) for r in outer) and dist(pt, CORE) > 40:
             t0 = t_arr[idx[p["name"]]] + random.uniform(0.15, 1.6)
             dots.append({"p": (round(pt[0], 1), round(pt[1], 1)), "t0": round(t0, 3),
-                         "s": random.choice((7, 9, 11, 13)), "k": random.randint(0, 2)})
+                         "s": random.choice((5, 6, 7, 9)), "k": random.randint(0, 2)})
             got += 1
 
 out = {

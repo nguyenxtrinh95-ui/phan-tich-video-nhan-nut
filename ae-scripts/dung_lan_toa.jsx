@@ -309,7 +309,7 @@
             var gd = addGroup(dl, "diem " + (d + 1));
             addEllipse(gd, O.s); addFill(gd, DCOL[O.k], 100);
             gtr(gd, "ADBE Vector Position").setValue(O.p);
-            gtr(gd, "ADBE Vector Scale").expression = popScale(O.t0, 220);
+            gtr(gd, "ADBE Vector Scale").expression = popScale(O.t0, 170);
             gtr(gd, "ADBE Vector Group Opacity").expression =
                 "var t0 = " + f3(O.t0) + "; time < t0 ? 0 : 65 + 25 * Math.sin((time - t0) * 6 + " + (d % 7) + ")";
         }
@@ -328,7 +328,7 @@
             var gw = addGroup(nl, "song " + N.name);
             addEllipse(gw, 30); addStroke(gw, ICE, 3, 100, 0, 0);
             gtr(gw, "ADBE Vector Position").setValue(N.pos);
-            gtr(gw, "ADBE Vector Scale").expression = "var t0 = " + f3(N.t) + "; var s = time < t0 ? 0 : ease(time, t0, t0 + 0.7, 100, 480); [s, s]";
+            gtr(gw, "ADBE Vector Scale").expression = "var t0 = " + f3(N.t) + "; var s = time < t0 ? 0 : ease(time, t0, t0 + 0.7, 100, 320); [s, s]";
             gtr(gw, "ADBE Vector Group Opacity").expression = "var t0 = " + f3(N.t) + "; time < t0 ? 0 : linear(time, t0, t0 + 0.7, 90, 0)";
         }
         nl.blendingMode = BlendingMode.ADD;
@@ -352,7 +352,7 @@
             "var tt = time + 4, T = 3.72, R = 40 * T + 90 * T * T;\n" +
             "R + 709 * (1 - Math.exp(-3 * (tt - T))) / 3 + 30 * (tt - T)";
         tr(C, "ADBE Scale").expression =
-            "var s = time < 1.5 ? ease(time, " + T_NET + ", 1.5, 100, 42) : 42 + 3 * Math.sin((time - 1.5) * 2 * Math.PI * 1.5); [s, s]";
+            "var s = time < 1.5 ? ease(time, " + T_NET + ", 1.5, 100, 26) : 26 + 2 * Math.sin((time - 1.5) * 2 * Math.PI * 1.5); [s, s]";
         C.blendingMode = BlendingMode.ADD;
         return c;
     }
