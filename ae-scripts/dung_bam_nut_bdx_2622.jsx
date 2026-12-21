@@ -99,7 +99,8 @@
     }
     // mask elip viền mềm theo khung footage: footage nền đen (không tuyệt đối) hoà Screen không lộ khung chữ nhật
     function softMask(L, feather) {
-        var w = L.source.width, h = L.source.height, k = 0.5523, rx = w / 2, ry = h / 2, cx = w / 2, cy = h / 2;
+        var w = L.source.width, h = L.source.height, k = 0.5523, cx = w / 2, cy = h / 2;
+        var f = Math.min(w, h) * (feather || 0.35), rx = w / 2 - f * 0.6, ry = h / 2 - f * 0.6;   // thu vào để mép footage về 0
         var s = new Shape();
         s.vertices = [[cx, cy - ry], [cx + rx, cy], [cx, cy + ry], [cx - rx, cy]];
         s.inTangents = [[-rx * k, 0], [0, -ry * k], [rx * k, 0], [0, ry * k]];
@@ -107,7 +108,6 @@
         s.closed = true;
         var m = L.property("ADBE Mask Parade").addProperty("ADBE Mask Atom");
         m.property("ADBE Mask Shape").setValue(s);
-        var f = Math.min(w, h) * (feather || 0.35);
         m.property("ADBE Mask Feather").setValue([f, f]);
         return m;
     }
