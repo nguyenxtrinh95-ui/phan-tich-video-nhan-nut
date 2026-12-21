@@ -16,6 +16,7 @@ Phân tích và dựng visual LED cho nghi thức nhấn nút ra mắt: phân t�
 | `ae-scripts/lam_ro_chu.jsx` | Bản bg xanh: tách chữ và nút khỏi nền video (không làm mờ nền). Thêm dải xanh đen mép mềm sau vùng chữ + hàng nút ngay trên nền, và quầng tối (Drop Shadow không lệch) quanh mọi lớp chữ. Sửa ngay trong project, chạy lại được |
 | `ae-scripts/them_khung_website.jsx` | Thêm khung bo tròn (nền xanh đen trong mờ, viền xanh sáng có glow) sau mọi lớp chữ `bdx.gov.vn`; khung là layer con của chữ nên chạy theo chữ; khung chạm dòng trên thì đẩy chữ website xuống. Sửa ngay trong project, chạy lại được (xoá khung cũ, dựng lại) |
 | `ae-scripts/chinh_anh_sang_logo.jsx` | Đổi ánh sáng quanh logo BDX (tia sáng, quầng sáng, sóng nổ, cầu sáng sau logo ở STT5 và vệt sáng màn chờ) sang xanh dương/xanh lơ; Glow của lớp logo BDX chuyển sang 2 màu A/B xanh. Đặt giá trị tuyệt đối nên chạy lại được |
+| `ae-scripts/dua_icon_stt4_sang_man_chinh.jsx` | STT 4: đưa 3 icon (văn phòng, cửa hàng, nhà máy) và đường nối từ hai LED phụ vào màn chính, hai bên bản đồ (precomp màn phụ thu 82%, bên phải lật ngang); rút ngắn 3 đường sang mỗi bên để nối khớp; tắt lớp STT 4 ở hai màn phụ (kể cả đoạn thu về trong STT 5) nên màn phụ chỉ còn nền. Chạy lại được |
 | `ae-scripts/bo_tri_nut.jsx` | Bố cục vòng nút dùng chung (6 nút hoặc 5 nút theo tên project) |
 | `ae-scripts/dung_lai_toan_bo.jsx` | Dựng lại toàn bộ STT 1→5 trong project đang mở |
 | `ae-scripts/dung_dem_nguoc.jsx` | Script dựng STT 2 ĐẾM NGƯỢC (giây 0–5 của video chính 20 s) cho màn chính và màn phụ |
