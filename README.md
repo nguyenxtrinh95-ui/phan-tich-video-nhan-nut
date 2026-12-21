@@ -14,6 +14,7 @@ Phân tích và dựng visual LED cho nghi thức nhấn nút ra mắt: phân t�
 | `ae-scripts/doi_nen_xanh.jsx` | Bản `bamnut 5nut bg xanh.aep`: thay 2 ảnh nền bằng video trong `Bg ver2` (lặp đủ 20 s), đổi mọi màu tím/hồng trong các comp đã dựng sang xanh công nghệ (giữ độ sáng), bỏ nét đứt nối các nút ở STT 2. Sửa ngay trong project |
 | `ae-scripts/giam_chum_den.jsx` | Giảm các chùm đèn sân khấu (`chum den N`, `NEN - chum den N`) còn 30 % độ sáng ở mọi comp, để nền video mới rõ hơn. Sửa ngay trong project |
 | `ae-scripts/lam_ro_chu.jsx` | Bản bg xanh: tách chữ và nút khỏi nền video (không làm mờ nền). Thêm dải xanh đen mép mềm sau vùng chữ + hàng nút ngay trên nền, và quầng tối (Drop Shadow không lệch) quanh mọi lớp chữ. Sửa ngay trong project, chạy lại được |
+| `ae-scripts/them_khung_website.jsx` | Thêm khung bo tròn (nền xanh đen trong mờ, viền xanh sáng có glow) sau mọi lớp chữ `bdx.gov.vn`; khung là layer con của chữ nên chạy theo chữ. Sửa ngay trong project, chạy lại được |
 | `ae-scripts/bo_tri_nut.jsx` | Bố cục vòng nút dùng chung (6 nút hoặc 5 nút theo tên project) |
 | `ae-scripts/dung_lai_toan_bo.jsx` | Dựng lại toàn bộ STT 1→5 trong project đang mở |
 | `ae-scripts/dung_dem_nguoc.jsx` | Script dựng STT 2 ĐẾM NGƯỢC (giây 0–5 của video chính 20 s) cho màn chính và màn phụ |
