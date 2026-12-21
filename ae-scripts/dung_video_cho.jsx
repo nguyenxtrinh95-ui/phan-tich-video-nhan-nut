@@ -117,7 +117,7 @@
         try {
             var fx = layer.property("ADBE Effect Parade").addProperty("ADBE Gaussian Blur 2");
             fx.property("ADBE Gaussian Blur 2-0001").setValue(amount);
-            fx.property("ADBE Gaussian Blur 2-0003").setValue(1); // Repeat Edge Pixels
+            fx.property("ADBE Gaussian Blur 2-0003").setValue(0); // tắt Repeat Edge Pixels: không cắt vệt mờ theo biên layer
         } catch (e) { log("Blur lỗi trên " + layer.name + ": " + e.toString()); }
     }
     function addText(comp, name, text, font, size, color, pos, tracking, maxW, leading) {
@@ -208,13 +208,13 @@
     var EXPR_BOKEH_POS = [
         "seedRandom(index, true);",
         "var L = " + DUR + ", W = thisComp.width, H = thisComp.height;",
-        "var x0 = random(0, W), y0 = random(0, H * 0.75);",
+        "var x0 = random(0, W), y0 = random(H * 0.22, H * 0.75);",
         "var ax = random(30, 120), ay = random(40, 140), n = Math.floor(random(1, 3)), ph = random(0, 1);",
         "[x0 + ax * Math.sin(2 * Math.PI * (time * n / L + ph)), y0 + ay * Math.cos(2 * Math.PI * (time * n / L + ph))]"
     ].join("\n");
     var EXPR_BOKEH_OP = [
         "seedRandom(index, true);",
-        "var b = random(10, 32), n = Math.floor(random(1, 4)), ph = random(0, 1);",
+        "var b = random(6, 22), n = Math.floor(random(1, 4)), ph = random(0, 1);",
         "b * (0.5 + 0.5 * Math.sin(2 * Math.PI * (time * n / " + DUR + " + ph)))"
     ].join("\n");
     // nhịp sóng sáng cho vòng thứ r (0..5): b = 0..1..0 trong 0,7 s
@@ -325,7 +325,7 @@
         ring.parentFolder = pre;
 
         var halo = ring.layers.addShape(); halo.name = "quang sang nen";
-        var hg = addGroup(halo, "quang"); addEllipse(hg, 440); addFill(hg, VIOLET, 26);
+        var hg = addGroup(halo, "quang"); addEllipse(hg, 440); addFill(hg, VIOLET, 16);
         addBlur(halo, 50);
         tr(halo, "ADBE Opacity").expression = "80 + 20 * Math.sin(2 * Math.PI * time * 5 / " + DUR + ")";
 
@@ -339,18 +339,18 @@
         // 4 cung sáng chạy quanh vành ngoài (chu vi ~1257 => 4 x (180 + 134))
         ringLayer("vanh ngoai mo", 400, CYAN, 2, 45, 0, 0, 0, 0);
         ringLayer("4 cung sang", 400, ICE, 7, 100, 180, 134, 2, 10);
-        ringLayer("vach chia", 374, WHITE, 12, 40, 2.5, 13, -1, 0);
-        ringLayer("vanh cung tim", 332, VIOLET, 22, 90, 150, 50, -2, 30);
+        ringLayer("vach chia", 374, ICE, 12, 35, 2.5, 13, -1, 0);
+        ringLayer("vanh cung tim", 332, VIOLET, 22, 75, 150, 50, -2, 30);
         ringLayer("vanh dut trong", 270, CYAN, 3, 80, 12, 9, 3, 0);
         ringLayer("vanh manh", 236, WHITE, 2, 45, 0, 0, 0, 0);
 
         // vệt radar quét: 3 cung trim chồng nhau, mờ dần về phía đuôi
         var radar = ring.layers.addShape(); radar.name = "radar quet";
-        var radarSpec = [[0, 6, 85], [6, 14, 45], [14, 26, 18]];
+        var radarSpec = [[0, 6, 55], [6, 14, 26], [14, 26, 10]];
         for (var q = 0; q < radarSpec.length; q++) {
             var rg = addGroup(radar, "cung " + (q + 1));
             addEllipse(rg, 200);
-            addStroke(rg, CYAN, 60, radarSpec[q][2], 0, 0);
+            addStroke(rg, CYAN, 46, radarSpec[q][2], 0, 0);
             addTrim(rg, radarSpec[q][0], radarSpec[q][1]);
         }
         tr(radar, "ADBE Rotate Z").expression = "-time * " + (360 * 3 / DUR);
@@ -361,13 +361,13 @@
         var og = addGroup(orb, "cham"); addEllipse(og, 18); addFill(og, WHITE, 100);
         og.property("ADBE Vector Transform Group").property("ADBE Vector Position").setValue([0, -166]);
         tr(orb, "ADBE Rotate Z").expression = "time * " + (360 * 2 / DUR);
-        addGlow(orb, 20, 18, 2.0);
+        addGlow(orb, 20, 14, 1.2);
 
         // lõi sáng thở (5 nhịp / 15 s)
         var core = ring.layers.addShape(); core.name = "loi sang";
-        var cg = addGroup(core, "loi ngoai"); addEllipse(cg, 170); addFill(cg, CYAN, 35);
+        var cg = addGroup(core, "loi ngoai"); addEllipse(cg, 160); addFill(cg, CYAN, 28);
         var cg3 = addGroup(core, "vien loi"); addEllipse(cg3, 130); addStroke(cg3, WHITE, 3, 70, 0, 0);
-        var cg2 = addGroup(core, "loi trong"); addEllipse(cg2, 88); addFill(cg2, WHITE, 90);
+        var cg2 = addGroup(core, "loi trong"); addEllipse(cg2, 74); addFill(cg2, WHITE, 80);
         tr(core, "ADBE Scale").expression = "var s = 100 + 7 * Math.sin(2 * Math.PI * time * 5 / " + DUR + "); [s, s]";
         tr(core, "ADBE Opacity").expression = "78 + 22 * Math.sin(2 * Math.PI * time * 5 / " + DUR + ")";
 
@@ -445,8 +445,8 @@
             tr(R, "ADBE Rotate Z").setValue(r2 * 23);
             tr(R, "ADBE Scale").expression = chaseExpr(r2, "var s = 100 + 6 * b; [s, s]");
             R.blendingMode = BlendingMode.ADD;
-            var gl = addGlow(R, 55, 25, 1.0);
-            if (gl) gl.property("ADBE Glo2-0004").expression = chaseExpr(r2, "0.9 + 1.8 * b");
+            var gl = addGlow(R, 65, 18, 0.5);
+            if (gl) gl.property("ADBE Glo2-0004").expression = chaseExpr(r2, "0.45 + 1.3 * b");
 
             var W2 = main.layers.addShape(); W2.name = "song lan toa " + (r2 + 1);
             var wg = addGroup(W2, "song"); addEllipse(wg, 400); addStroke(wg, ICE, 6, 100, 0, 0);
