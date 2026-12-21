@@ -162,10 +162,10 @@
         var S = comp.layers.addShape();
         S.name = textLayer.name + " - vet sang";
         var g = addGroup(S, "dai sang");
-        addRect(g, Math.max(120, h * 0.9), h * 3, 0);
+        addRect(g, Math.max(160, h * 1.6), h * 3, 0);
         addFill(g, color, 100);
         tr(S, "ADBE Rotate Z").setValue(22);
-        addBlur(S, 28);
+        addBlur(S, 16);
         S.moveBefore(matte);
         var x0 = p[0] - w / 2 - 300, x1 = p[0] + w / 2 + 300;
         tr(S, "ADBE Position").expression =
@@ -464,7 +464,7 @@
         var tMain = addText(main, "TEN LE", "LỄ RA MẮT CỔNG HỖ TRỢ CHUYỂN ĐỔI SỐ DOANH NGHIỆP",
             FONT_TITLE, 112, WHITE, [cx, 150], 30, 3000);
         addGlow(tMain, 60, 22, 0.7);
-        addShine(main, tMain, CHASE, 2.6, ICE);
+        addShine(main, tMain, CHASE, 2.6, [0.3, 0.8, 1]);
         var ul = main.layers.addShape(); ul.name = "gach chan ten le";
         var ug = addGroup(ul, "gach"); addRect(ug, 2200, 4, 2); addFill(ug, VIOLET, 70);
         var ug2 = addGroup(ul, "vach chay"); addPath(ug2, [[-1100, 0], [1100, 0]], null, null, false);
@@ -513,12 +513,12 @@
         logoBox("THAY LOGO BO KH&CN", "LOGO\rBỘ KH&CN", 400);
         logoBox("THAY LOGO BDX", "LOGO\rBDX", 800);
 
-        var tA = addText(side, "LE RA MAT", "LỄ RA MẮT", FONT_TITLE, 120, [0.55, 0.9, 1], [600, 560], 60, 1040);
+        var tA = addText(side, "LE RA MAT", "LỄ RA MẮT", FONT_TITLE, 120, [0.36, 0.78, 1], [600, 560], 60, 1040);
         addGlow(tA, 60, 22, 0.8);
         addShine(side, tA, CHASE, 2.2, WHITE);
         var tB = addText(side, "TEN CONG", "CỔNG HỖ TRỢ\rCHUYỂN ĐỔI SỐ DOANH NGHIỆP", FONT_TITLE, 92, WHITE, [600, 790], 10, 1060, 122);
         addGlow(tB, 60, 18, 0.5);
-        addShine(side, tB, CHASE, 2.6, [0.45, 0.85, 1]);
+        addShine(side, tB, CHASE, 2.6, [0.3, 0.8, 1]);
         var ln = side.layers.addShape(); ln.name = "vach ngan";
         var lng = addGroup(ln, "vach"); addRect(lng, 520, 4, 2); addFill(lng, VIOLET, 80);
         var lng2 = addGroup(ln, "vach chay"); addPath(lng2, [[-260, 0], [260, 0]], null, null, false);
