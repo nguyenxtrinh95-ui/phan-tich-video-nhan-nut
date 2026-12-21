@@ -283,6 +283,8 @@
             R.property("ADBE Time Remapping").expression = "(time + 0.3 * time * time) % 15";
             tr(R, "ADBE Scale").expression = BT.scaleExpr(KICK + "var s = 100 + 1.2 * time + 5 * kick" + litTerm(r2, 3, 8) + "; [s, s]");
             R.blendingMode = BlendingMode.ADD;
+            // vòng chưa tới lượt chữ của mình thì mờ, tới lượt thì bừng sáng và giữ
+            if (BT.words) tr(R, "ADBE Opacity").expression = "linear(time, " + r2 + ", " + (r2 + 0.15) + ", 45, 100)";
             var gl = addGlow(R, 65, 18, 0.5);
             if (gl) gl.property("ADBE Glo2-0004").expression = KICK + "0.45 + 0.22 * time + 0.9 * kick" + litTerm(r2, 0.5, 1.6);
 
@@ -297,7 +299,7 @@
 
         if (BT.words) {
             // bản 5 nút: thay số 5→1 bằng 5 chữ, phía trên hàng vòng
-            addWordCountdown(c, [cx, 370], BT.words, FONT_WORD);
+            addWordCountdown(c, [cx, 285], BT.words, FONT_WORD);
         } else {
             // ---- số đếm ở giữa lòng vòng cung, phía trên vòng 3 và 4 ----
             var NUM_Y = 200;
@@ -309,7 +311,7 @@
 
     // đếm bằng chữ (bản 5 nút): mỗi giây một chữ, thanh tiến trình ngang thu dần về giữa
     function addWordCountdown(c, center, words, FONT_W) {
-        var BAR = 1500, by = center[1] + 140, SIZE = 190;
+        var BAR = 1500, by = center[1] + 125, SIZE = 180;   // thanh ở y 410, trên mép vòng (~490)
         var base = c.layers.addShape(); base.name = "thanh dem nen";
         var bg1 = addGroup(base, "nen"); addPath(bg1, [[-BAR / 2, 0], [BAR / 2, 0]], null, null, false); addStroke(bg1, VIOLET, 6, 70, 0, 0);
         for (var sd = -1; sd <= 1; sd += 2) {
