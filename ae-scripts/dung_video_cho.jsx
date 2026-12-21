@@ -65,6 +65,7 @@
         p.property("ADBE Vector Shape").setValue(s);
         return p;
     }
+    // Lưu ý: stroke có dash phải là thao tác CUỐI trên nhóm g (sau đó tham chiếu g mất hiệu lực).
     function addStroke(g, color, width, opacity, dash, gap) {
         var s = vecs(g).addProperty("ADBE Vector Graphic - Stroke");
         s.property("ADBE Vector Stroke Color").setValue(color);
@@ -78,15 +79,14 @@
         }
         return s;
     }
-    // Cho nét đứt chạy: lấy lại tham chiếu nét vẽ (tham chiếu cũ mất hiệu lực sau khi thêm dash).
-    function flowDash(g, expr) {
+    // Cho nét đứt chạy. Thêm dash làm mất hiệu lực các tham chiếu tới nhóm/nét vẽ,
+    // nên lấy lại từ layer theo tên nhóm. Lỗi thì ghi log và bỏ qua hiệu ứng này.
+    function flowDash(layer, groupName, expr) {
         try {
-            var V = vecs(g), st = null;
-            for (var i = V.numProperties; i >= 1; i--) {
-                if (V.property(i).matchName === "ADBE Vector Graphic - Stroke") { st = V.property(i); break; }
-            }
-            st.property("ADBE Vector Stroke Dashes").property("ADBE Vector Stroke Offset").expression = expr;
-        } catch (e) { log("Không cho nét đứt chạy được trên nhóm " + g.name + ": " + e); }
+            layer.property("ADBE Root Vectors Group").property(groupName)
+                .property("ADBE Vectors Group").property("ADBE Vector Graphic - Stroke")
+                .property("ADBE Vector Stroke Dashes").property("ADBE Vector Stroke Offset").expression = expr;
+        } catch (e) { log("Không cho nét đứt chạy được trên " + layer.name + "/" + groupName + ": " + e); }
     }
     function addFill(g, color, opacity) {
         var f = vecs(g).addProperty("ADBE Vector Graphic - Fill");
@@ -418,7 +418,7 @@
         var lg1 = addGroup(link, "nen duong"); addPath(lg1, centers, inT, outT, false); addStroke(lg1, VIOLET, 3, 55, 0, 0);
         var lg2 = addGroup(link, "vach chay"); addPath(lg2, centers, inT, outT, false);
         addStroke(lg2, CYAN, 5, 90, 26, 34);
-        flowDash(lg2, "-time * 60 * 6 / " + DUR);   // 6 chu kỳ dash (60 px) / 15 s
+        flowDash(link, "vach chay", "-time * 60 * 6 / " + DUR);   // 6 chu kỳ dash (60 px) / 15 s
         link.blendingMode = BlendingMode.ADD;
         addGlow(link, 30, 16, 1.2);
 
@@ -466,7 +466,7 @@
         var ug = addGroup(ul, "gach"); addRect(ug, 2200, 4, 2); addFill(ug, VIOLET, 70);
         var ug2 = addGroup(ul, "vach chay"); addPath(ug2, [[-1100, 0], [1100, 0]], null, null, false);
         addStroke(ug2, CYAN, 4, 100, 40, 40);
-        flowDash(ug2, "time * 80 * 3 / " + DUR);
+        flowDash(ul, "vach chay", "time * 80 * 3 / " + DUR);
         tr(ul, "ADBE Position").setValue([cx, 238]);
         ul.blendingMode = BlendingMode.ADD;
         addGlow(ul, 30, 14, 1.0);
@@ -502,7 +502,7 @@
         function logoBox(name, label, x) {
             var B = side.layers.addShape(); B.name = name;
             var bg_ = addGroup(B, "khung"); addRect(bg_, 300, 180, 16);
-            addStroke(bg_, WHITE, 3, 70, 14, 10); addFill(bg_, WHITE, 6);
+            addFill(bg_, WHITE, 6); addStroke(bg_, WHITE, 3, 70, 14, 10); // nét đứt thêm sau cùng
             tr(B, "ADBE Position").setValue([x, 210]);
             var T = addText(side, name + " - chu", label, FONT_SUB, 34, WHITE, [x, 210], 0, 270);
             T.parent = B;
@@ -520,7 +520,7 @@
         var lng = addGroup(ln, "vach"); addRect(lng, 520, 4, 2); addFill(lng, VIOLET, 80);
         var lng2 = addGroup(ln, "vach chay"); addPath(lng2, [[-260, 0], [260, 0]], null, null, false);
         addStroke(lng2, CYAN, 4, 100, 30, 30);
-        flowDash(lng2, "time * 60 * 3 / " + DUR);
+        flowDash(ln, "vach chay", "time * 60 * 3 / " + DUR);
         tr(ln, "ADBE Position").setValue([600, 960]);
         ln.blendingMode = BlendingMode.ADD;
         addGlow(ln, 30, 16, 1.0);
