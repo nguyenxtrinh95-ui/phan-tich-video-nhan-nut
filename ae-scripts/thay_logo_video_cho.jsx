@@ -135,7 +135,7 @@
         tr(lBdx, "ADBE Position").setValue([x0 + wBo + LOGO_GAP + BDX_W / 2, LOGO_Y]);
         lBdx.outPoint = DUR;
         addGlow(lBdx, 70, 18, 0.45);
-        addShine(side, lBo, CHASE, 0.9, WHITE, 45);
+        // không chạy vệt sáng trên huy hiệu Bộ: dải sáng phủ trắng cả logo tròn, mất màu
         addShine(side, lBdx, CHASE, 1.2, WHITE, 70);
         log("Logo: Bộ " + Math.round(wBo) + "x" + BO_H + " tại x " + Math.round(x0 + wBo / 2) +
             ", BDX " + BDX_W + "x" + Math.round(bdx.height * sBdx / 100) + " tại x " +
