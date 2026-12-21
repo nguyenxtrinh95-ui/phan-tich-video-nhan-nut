@@ -389,20 +389,28 @@
         c.parentFolder = pre;
         var SPEED = 720;
         var t0 = T_EDGE - 0.05;
-        // ba đường vào icon + hai đường trang trí lan lên trên
+        // ba đường vào icon (khớp 3 đường từ màn chính) + hai nhánh trang trí rẽ ra từ đường 1 và 3,
+        // không bắt đầu ở mép trong, để ở mép màn chỉ có đúng 3 tia nối sang
         var routes = [
             { pts: [[1220, SIDE_Y[0]], [990, SIDE_Y[0]], [760, 410], [760, 362]], icon: "van phong", c: [760, 255], arrive: 1.75 },
             { pts: [[1220, SIDE_Y[1]], [720, SIDE_Y[1]], [500, 480], [418, 480]], icon: "cua hang", c: [310, 480], arrive: 2.25 },
             { pts: [[1220, SIDE_Y[2]], [1010, SIDE_Y[2]], [830, 940], [618, 940]], icon: "nha may", c: [510, 940], arrive: 2.75 },
-            { pts: [[1220, 590], [1110, 590], [1110, 180], [980, 50]], icon: null, delay: 0.15 },
-            { pts: [[1220, 820], [330, 820], [160, 650], [160, 120]], icon: null, delay: 0.5 }
+            { pts: [[1110, SIDE_Y[0]], [1110, 180], [980, 50]], icon: null, from: 0, at: 110 },
+            { pts: [[1100, SIDE_Y[2]], [1100, 820], [330, 820], [160, 650], [160, 120]], icon: null, from: 2, at: 120 }
         ];
         for (var r = 0; r < routes.length; r++) {
             var R = routes[r];
             var dur = pathLen(R.pts) / SPEED;
-            var a = R.arrive ? Math.max(t0, R.arrive - dur) : t0 + R.delay, b = R.arrive ? a + dur : a + dur;
-            if (R.arrive && a > t0) { b = R.arrive; }
-            R.t = b;
+            var a, b;
+            if (R.from !== undefined) {
+                // nhánh: bắt đầu khi xung sáng của đường mẹ đi tới điểm rẽ
+                var P = routes[R.from];
+                a = P.a + (P.b - P.a) * R.at / P.len; b = a + dur;
+            } else {
+                a = Math.max(t0, R.arrive - dur); b = a + dur;
+                if (a > t0) { b = R.arrive; }
+            }
+            R.a = a; R.b = b; R.len = pathLen(R.pts); R.t = b;
             var L = newShape(c, "duong du lieu " + (r + 1) + (R.icon ? " - " + R.icon : ""));
             (function (pts) {
                 addDataLine(L, "duong", function (g) { addPath(g, pts, null, null, false); }, a, b, CYAN, 4);
