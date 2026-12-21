@@ -407,8 +407,11 @@
             gd.guideLayer = true;
             log("Tạo comp " + main.name);
         }
+        // màn phụ: sau STT 3 đã tách thành TRÁI / PHẢI (dung_hoi_tu.jsx)
+        var sideL = findItem("VIDEO CHINH - LED phu TRAI 1200x1536", "Composition");
+        var sideR = findItem("VIDEO CHINH - LED phu PHAI 1200x1536", "Composition");
         var side = findItem("VIDEO CHINH - LED phu 1200x1536", "Composition");
-        if (!side) {
+        if (!side && !sideL && !sideR) {
             side = proj.items.addComp("VIDEO CHINH - LED phu 1200x1536", SIDE_W, SIDE_H, 1, MAIN_DUR, FPS);
             side.parentFolder = root;
             var sb = side.layers.add(bgSide); sb.name = "NEN - anh nen";
@@ -444,16 +447,20 @@
             }
         }
         placeSeg(main, segMain, standbyMain);
-        placeSeg(side, segSide, standbySide);
+        var sides = [];
+        if (sideL) sides.push(sideL);
+        if (sideR) sides.push(sideR);
+        if (!sides.length) sides.push(side);
+        for (var si = 0; si < sides.length; si++) placeSeg(sides[si], segSide, standbySide);
 
         // ---------- comp xem thử ghép 3 màn ----------
         var prevName = "XEM THU - VIDEO CHINH ghep 3 man (khong xuat)";
         if (!findItem(prevName, "Composition")) {
             var prev = proj.items.addComp(prevName, SIDE_W * 2 + MAIN_W, MAIN_H, 1, MAIN_DUR, FPS);
             prev.parentFolder = root;
-            var p1 = prev.layers.add(side); tr(p1, "ADBE Position").setValue([SIDE_W / 2, MAIN_H / 2]); p1.name = "LED phu trai";
+            var p1 = prev.layers.add(sideL || side); tr(p1, "ADBE Position").setValue([SIDE_W / 2, MAIN_H / 2]); p1.name = "LED phu trai";
             var p2 = prev.layers.add(main); tr(p2, "ADBE Position").setValue([SIDE_W + MAIN_W / 2, MAIN_H / 2]); p2.name = "LED chinh";
-            var p3 = prev.layers.add(side); tr(p3, "ADBE Position").setValue([SIDE_W + MAIN_W + SIDE_W / 2, MAIN_H / 2]); p3.name = "LED phu phai";
+            var p3 = prev.layers.add(sideR || side); tr(p3, "ADBE Position").setValue([SIDE_W + MAIN_W + SIDE_W / 2, MAIN_H / 2]); p3.name = "LED phu phai";
         }
 
         log("Xong STT 2. " + segMain.name + " (" + segMain.numLayers + " layer) | " + segSide.name + " (" + segSide.numLayers + " layer)");
