@@ -1,7 +1,7 @@
 ﻿// STT 5 - 2 màn LED phụ: giữ logo ở vị trí cũ, bỏ chữ "CHÍNH THỨC / RA MẮT" và vạch ngăn,
 // thay bằng nội dung website BDX (https://bdx.tkstandardtech.com/) tách lớp, nền là nền video (không lấy nền website).
-//   LED phụ TRÁI: tiêu đề "Cùng doanh nghiệp Việt Nam chuyển đổi số toàn diện", thẻ hành trình đánh giá, chọn vai trò, 2 nút, thanh số liệu.
-//   LED phụ PHẢI: sơ đồ "Kết nối các bên / Báo cáo đánh giá tự động" và sơ đồ "Hệ sinh thái dịch vụ" (logo tâm, đường nối, 6 icon).
+//   LED phụ TRÁI: tiêu đề "Cùng doanh nghiệp Việt Nam chuyển đổi số toàn diện", thẻ hành trình đánh giá, chọn vai trò, 2 nút.
+//   LED phụ PHẢI: sơ đồ "BDX kết nối" và sơ đồ hệ sinh thái dịch vụ (logo tâm, đường nối, 6 icon); không lấy các đoạn chữ mô tả.
 // Ảnh từng lớp + vị trí (layout.json) nằm trong thư mục web_bdx cạnh file project.
 // Mỗi bên dựng một precomp "STT5 web - LED phu TRAI/PHAI" đặt vào comp "STT5 reveal logo - LED phu ..." dưới logo.
 // Chạy lại: dựng lại precomp, không nhân đôi. File phải lưu UTF-8 CÓ BOM.
@@ -17,9 +17,9 @@
     function tr(L, n) { return L.property("ADBE Transform Group").property(n); }
     var T0 = 1.2;                   // nội dung web bắt đầu hiện sau lóe sáng đầu STT 5
     var ANIM = {
-        h1: [0.3, "rise", 1], journey: [0.75, "rise"], toggle: [1.1, "rise"], btn0: [1.3, "pop"], btn1: [1.45, "pop"], shelf: [1.7, "riseBig"],
-        diagram0: [0.2, "wipe"], text0a: [1.0, "rise"], text0b: [1.15, "rise"],
-        logo1: [0.9, "pop"], lines1: [1.1, "iris"], text1: [2.3, "rise"]
+        h1: [0.3, "rise", 1], journey: [0.75, "rise"], toggle: [1.1, "rise"], btn0: [1.3, "pop"], btn1: [1.45, "pop"],
+        diagram0: [0.2, "wipe"],
+        logo1: [0.9, "pop"], lines1: [1.1, "iris"]
     };
     for (var k = 0; k < 6; k++) ANIM["node" + k] = [1.5 + 0.12 * k, "pop"];
 
