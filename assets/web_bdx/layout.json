@@ -1,0 +1,146 @@
+[
+ {
+  "side": "TRAI",
+  "name": "h1",
+  "file": "h1.png",
+  "x": 600.0,
+  "y": 634.6,
+  "s": 75.0
+ },
+ {
+  "side": "TRAI",
+  "name": "journey",
+  "file": "journey.png",
+  "x": 600.0,
+  "y": 900.2,
+  "s": 75.0
+ },
+ {
+  "side": "TRAI",
+  "name": "toggle",
+  "file": "toggle.png",
+  "x": 600.0,
+  "y": 1087.3,
+  "s": 75.0
+ },
+ {
+  "side": "TRAI",
+  "name": "btn0",
+  "file": "btn0.png",
+  "x": 600.0,
+  "y": 1166.8,
+  "s": 75.0
+ },
+ {
+  "side": "TRAI",
+  "name": "btn1",
+  "file": "btn1.png",
+  "x": 600.0,
+  "y": 1256.8,
+  "s": 75.0
+ },
+ {
+  "side": "TRAI",
+  "name": "shelf",
+  "file": "shelf.png",
+  "x": 600.0,
+  "y": 1445.0,
+  "s": 75.0
+ },
+ {
+  "side": "PHAI",
+  "name": "diagram0",
+  "file": "diagram0.png",
+  "x": 600.0,
+  "y": 581.2,
+  "s": 61.39
+ },
+ {
+  "side": "PHAI",
+  "name": "text0a",
+  "file": "text0a.png",
+  "x": 434.9,
+  "y": 762.7,
+  "s": 61.39
+ },
+ {
+  "side": "PHAI",
+  "name": "text0b",
+  "file": "text0b.png",
+  "x": 765.1,
+  "y": 762.7,
+  "s": 61.39
+ },
+ {
+  "side": "PHAI",
+  "name": "lines1",
+  "file": "lines1.png",
+  "x": 600.0,
+  "y": 1127.0,
+  "s": 61.39
+ },
+ {
+  "side": "PHAI",
+  "name": "logo1",
+  "file": "logo1.png",
+  "x": 600.0,
+  "y": 1127.0,
+  "s": 61.39
+ },
+ {
+  "side": "PHAI",
+  "name": "node0",
+  "file": "node0.png",
+  "x": 407.5,
+  "y": 1014.1,
+  "s": 61.39
+ },
+ {
+  "side": "PHAI",
+  "name": "node1",
+  "file": "node1.png",
+  "x": 687.3,
+  "y": 992.1,
+  "s": 61.39
+ },
+ {
+  "side": "PHAI",
+  "name": "node2",
+  "file": "node2.png",
+  "x": 463.5,
+  "y": 1140.5,
+  "s": 61.39
+ },
+ {
+  "side": "PHAI",
+  "name": "node3",
+  "file": "node3.png",
+  "x": 821.6,
+  "y": 1140.5,
+  "s": 61.39
+ },
+ {
+  "side": "PHAI",
+  "name": "node4",
+  "file": "node4.png",
+  "x": 600.0,
+  "y": 1310.9,
+  "s": 61.39
+ },
+ {
+  "side": "PHAI",
+  "name": "node5",
+  "file": "node5.png",
+  "x": 799.2,
+  "y": 1288.9,
+  "s": 61.39
+ },
+ {
+  "side": "PHAI",
+  "name": "text1",
+  "file": "text1.png",
+  "x": 600.0,
+  "y": 1437.3,
+  "s": 61.39
+ }
+]
