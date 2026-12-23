@@ -18,11 +18,11 @@
     }
     function tr(L, n) { return L.property("ADBE Transform Group").property(n); }
     var T0 = 1.2;                   // nội dung web bắt đầu sau lóe sáng đầu STT 5
-    // vị trí tâm (px trên LED 1200x1536) và tỉ lệ: chuỗi chụp ở 2x, LED trái 1.85 px/css, LED phải 1.7 px/css
+    // vị trí (px trên LED 1200x1536) và tỉ lệ; LED phải căn giữa theo khung bao nội dung (nhãn icon làm ảnh lệch tâm), vùng y 475-1497
     var LAY = [
         { side: "TRAI", name: "hero", x: 600, y: 960, s: 92.5, intro: false },
-        { side: "PHAI", name: "ketnoi", x: 600, y: 640.7, s: 85, intro: true, d: 0 },
-        { side: "PHAI", name: "hesinhthai", x: 600, y: 1171.5, s: 85, intro: true, d: 0.35 }
+        { side: "PHAI", name: "ketnoi", x: 625.5, y: 653.6, s: 104, intro: true, d: 0 },
+        { side: "PHAI", name: "hesinhthai", x: 567.6, y: 1154.7, s: 108, intro: true, d: 0.35 }
     ];
 
     app.beginUndoGroup("STT5 web LED phu");
