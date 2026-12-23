@@ -2,18 +2,20 @@
 // - Comp STT 5 (màn chính, 2 màn phụ, precomp web): tăng độ dài; lớp chạy tới hết comp thì kéo tới hết,
 //   nguồn precomp ngắn hơn thì lặp lại (time remap), chuỗi PNG website nạp lại (đã chụp dài hơn bằng tools/web_capture/seq.js).
 // - Comp VIDEO CHINH (chính, trái, phải, xem thử): tăng độ dài; lớp chạy tới hết video thì kéo tới hết, nền ngắn hơn thì lặp.
-// Chạy 1 lần cho mỗi lần kéo dài. File phải lưu UTF-8 CÓ BOM.
+// Độ dài gốc: STT 5 = 6 s, video chính = 25 s (chạy lại an toàn). File phải lưu UTF-8 CÓ BOM.
 (function () {
     var EXTRA = 5;
     var proj = app.project;
     var LOG = [], logFile = new File(proj.file.parent.fsName + "/scripts/keo_dai_canh_cuoi_log.txt");
     function log(s) { LOG.push(s); }
-    function extendComp(c) {
-        var D0 = c.duration, D = D0 + EXTRA, n = 0;
-        c.duration = D;
+    // orig: độ dài ban đầu; lớp có outPoint trong [orig, orig + EXTRA) được kéo tới hết -> chạy lại không cộng 2 lần
+    function extendComp(c, orig) {
+        var D = orig + EXTRA, n = 0;
+        if (c.duration < D) c.duration = D;
         for (var j = 1; j <= c.numLayers; j++) {
             var L = c.layer(j);
-            if (L.outPoint < D0 - 0.05) continue;           // lớp kết thúc giữa chừng: giữ nguyên
+            if (L.outPoint < orig - 0.05 || L.outPoint >= D - 0.01) continue;
+            var lk = L.locked; L.locked = false;
             var need = D - L.startTime;
             if (L.source instanceof CompItem && !L.timeRemapEnabled && L.source.duration < need - 0.01) {
                 var dur = L.source.duration;
@@ -21,9 +23,10 @@
                 L.property("ADBE Time Remapping").expression = "(time - startTime) % " + (dur - 1 / c.frameRate).toFixed(4);
             }
             L.outPoint = D;
+            L.locked = lk;
             n++;
         }
-        log("  " + c.name + ": " + D0.toFixed(2) + " -> " + D.toFixed(2) + " s, kéo " + n + " lớp");
+        log("  " + c.name + ": " + orig + " -> " + D + " s, kéo " + n + " lớp");
     }
     app.beginUndoGroup("Keo dai canh cuoi");
     try {
@@ -46,8 +49,8 @@
             if (/^STT5 /.test(c.name)) stt5.push(c);
             if (/^VIDEO CHINH - /.test(c.name) || /^XEM THU - VIDEO CHINH/.test(c.name)) mains.push(c);
         }
-        for (var a = 0; a < stt5.length; a++) extendComp(stt5[a]);
-        for (var b = 0; b < mains.length; b++) extendComp(mains[b]);
+        for (var a = 0; a < stt5.length; a++) extendComp(stt5[a], 6);
+        for (var b = 0; b < mains.length; b++) extendComp(mains[b], 25);
         log("Xong");
     } catch (e) { log("LỖI: " + e.toString() + " (dòng " + e.line + ")"); }
     app.endUndoGroup();
