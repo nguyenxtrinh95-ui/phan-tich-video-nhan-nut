@@ -13,7 +13,11 @@ foreach ($f in Get-ChildItem -Path $src -Include *.ttf, *.otf -Recurse) {
     $pfc = New-Object System.Drawing.Text.PrivateFontCollection
     $pfc.AddFontFile($target)
     $name = $f.BaseName
-    if ($pfc.Families.Count -gt 0) { $name = $pfc.Families[0].Name + " " + ($f.BaseName -replace '^.*-', '') }
+    if ($pfc.Families.Count -gt 0) {
+        $fam = $pfc.Families[0].Name; $sty = $f.BaseName -replace '^.*-', ''
+        # GDI co the tra ve ho "Chakra Petch Medium": khong lap lai kieu ("Medium Medium")
+        if ($fam -match ("\s" + [regex]::Escape($sty) + "$")) { $name = $fam } else { $name = "$fam $sty" }
+    }
     $pfc.Dispose()
     Set-ItemProperty -Path $reg -Name "$name (TrueType)" -Value $target
     Write-Host "Da cai: $name"

@@ -8,7 +8,7 @@
     var DOI = true;
     // họ font thiếu -> họ font thay (giữ nguyên độ đậm/kiểu)
     var THAY = {
-        "Be Vietnam": "Be Vietnam Pro"
+        "Be Vietnam": "Be Vietnam Pro"      // khớp cả "BeVietnam"
     };
     var DU_PHONG = "Arial";               // nếu họ thay không có đúng kiểu này
     var proj = app.project;
@@ -25,8 +25,14 @@
         try { var a = app.fonts.getFontsByPostScriptName(ps); ok = a && a.length > 0 && !a[0].isSubstitute; } catch (e) { ok = true; }
         return (cacheOk[ps] = ok);
     }
+    // so tên họ font bỏ qua dấu cách và hoa/thường: "BeVietnam" (bản cũ lưu trong project) = "Be Vietnam"
+    function chuan(s) { return String(s).replace(/\s+/g, "").toLowerCase(); }
+    function thayFor(fam) {
+        for (var t in THAY) if (chuan(t) === chuan(fam)) return THAY[t];
+        return null;
+    }
     function replacement(td) {
-        var fam = td.fontFamily, sty = td.fontStyle, to = THAY[fam];
+        var fam = td.fontFamily, sty = td.fontStyle, to = thayFor(fam);
         if (!to) return null;
         var arr = [];
         try { arr = app.fonts.getFontsByFamilyNameAndStyleName(to, sty); } catch (e) {}
