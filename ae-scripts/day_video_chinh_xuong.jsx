@@ -6,12 +6,14 @@
 // xuong DY px; giu nguyen lop nen (nen, chum den, hat sang, dong du lieu, khung HUD, chop trang toan man,
 // lop chinh mau/adjustment, HUONG DAN). Lop co parent di theo parent. Lop la comp STT khac da duoc xu ly
 // thi khong doi them (tranh day 2 lan). Vi tri co expression: boc lai thanh eval(expr) + DY.
-// Comp VIDEO CHO (video cho chieu rieng) khong doi.
+// Comp VIDEO CHO (video cho, cung chieu tren cac man nay va noi vao dau VIDEO CHINH) cung duoc ha;
+// dat HA_VIDEO_CHO = false neu chi muon ha VIDEO CHINH.
 // Moi comp da xu ly duoc ghi dau vao comment -> chay lai khong day 2 lan. Sao luu project truoc khi sua.
 (function () {
     var DAY_CM = 40, PX_PER_M = 400;
     var DY = Math.round(DAY_CM / 100 * PX_PER_M);
     var MARK = "day_xuong_" + DAY_CM + "cm";
+    var HA_VIDEO_CHO = true;
     var GIU = /^(nen|NEN|chum den|hat sang|dong du lieu|khung goc HUD|chop trang|MAU - doi mau|HUONG DAN)/i;
     var proj = app.project;
     if (!proj.file) { alert("Hay mo project truoc."); return; }
@@ -49,7 +51,7 @@
         if (!(c instanceof CompItem) || !/^VIDEO CHINH/.test(c.name)) continue;
         for (var j = 1; j <= c.numLayers; j++) {
             var L = c.layer(j), s = L.source;
-            if (!/^STT/.test(L.name) || !(s instanceof CompItem) || /^VIDEO CHO/.test(s.name) || S[s.id]) continue;
+            if (!/^STT/.test(L.name) || !(s instanceof CompItem) || (!HA_VIDEO_CHO && /^VIDEO CHO/.test(s.name)) || S[s.id]) continue;
             S[s.id] = true; list.push(s);
         }
     }
